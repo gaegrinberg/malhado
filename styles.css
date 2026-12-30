@@ -179,13 +179,15 @@ section{margin-bottom:28px}
   padding-left:var(--margem);padding-right:var(--margem);
 }
 .na-hoje .capa-hoje{display:block}
-/* A mancha sangra em cima e à direita. A sombra pinta a área segura do
-   aparelho, acima dela. */
+/* A mancha sangra em cima e à direita. O ::before pinta a área segura do
+   aparelho, acima dela. Não é sombra porque sombra vaza um fio de um pixel na
+   lateral em tela de densidade fracionada. */
 .na-hoje .couro{
   display:block;position:absolute;right:0;top:env(safe-area-inset-top);
   width:212px;height:148px;
 }
-.couro-mancha{display:block;width:212px;height:148px;fill:var(--preto);box-shadow:0 -80px 0 var(--preto)}
+.couro-mancha{display:block;width:212px;height:148px;fill:var(--preto)}
+.couro::before{content:"";position:absolute;left:8px;right:0;bottom:100%;height:80px;background:var(--preto)}
 .vaca{position:absolute;right:16px;top:10px;width:141px;height:108px}
 
 .capa-titulo{font-size:var(--p-capa);line-height:.75;margin:28px 0 0;white-space:nowrap}

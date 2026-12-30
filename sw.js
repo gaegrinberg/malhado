@@ -19,7 +19,7 @@
    são do domínio inteiro, então tudo aqui se limita ao que é deste app: nome
    de cache começado por "malhado-" e endereço dentro do escopo do registro.
    ========================================================================== */
-const VERSAO = "malhado-v17";
+const VERSAO = "malhado-v18";
 const CACHE_APP = VERSAO + "-app";
 
 /* O cache de mídia não leva a versão no nome, de propósito. Os arquivos são
