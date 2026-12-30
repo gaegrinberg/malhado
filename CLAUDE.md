@@ -87,6 +87,11 @@ No ar o app fica numa subpasta, então todo caminho é relativo.
   contada, porque a ficha abre sobre o seletor.
 - **Sanfona da sessão:** `aberturaAutomatica` separa "ainda não escolheu" de
   "fechou". Sem isso, fechar reabre no redesenho.
+- **Capa:** o cabeçalho é um só. A classe `na-hoje` do `body`, posta por
+  `irParaAba()`, faz dele a capa com a vaca, o seletor e a semana.
+  `corDaBarra()` acompanha a cor da barra de estado.
+- **Manchas** são SVG montado em `app.js`, com sorteio de semente fixa: o mesmo
+  dia e o mesmo exercício têm sempre a mesma forma. A cor fica no CSS.
 - **Cronômetro** conta por instante de término, não por ticks, e começa por
   toque. O número na tela é o único aviso garantido.
 - **Aviso de backup conta sessões, não dias.** Copiar, baixar, enviar e importar
@@ -128,7 +133,8 @@ No ar o app fica numa subpasta, então todo caminho é relativo.
   tradução é automática e erra em detalhe que muda o exercício; o campo
   `revisado` diz quais já foram conferidos. **As imagens e os GIFs desse dataset
   são da Gym Visual e não podem entrar aqui.**
-- **Fonte:** Space Grotesk, OFL. A licença acompanha o arquivo.
+- **Fontes:** Jersey 10 e Atkinson Hyperlegible Next, OFL. As licenças estão em
+  `fontes/`.
 
 ## 7. Invariantes
 
@@ -147,17 +153,23 @@ No ar o app fica numa subpasta, então todo caminho é relativo.
 
 ## 8. Visual e texto
 
-- Creme, tinta e laranja, nos tokens de `styles.css`. Preto é superfície, e botão
-  só na ação principal de um aviso (`.btn.forte`).
-- Sete tamanhos de letra, nos tokens `--t-*`, nenhum abaixo de 12 px. Título de
-  cartão tem um estilo só, sem caixa alta.
-- Raio por papel: cartão 20, linha de lista 14, campo 12. Lista vai direto sobre o
-  papel, com `grupo()`, e nunca dentro de `bloco()`.
-- Todo botão responde ao toque com `:active`. Só camada e cronômetro têm animação
-  de entrada, e `prefers-reduced-motion` tira o deslocamento.
-- **Laranja quer dizer "está marcado".** Exceção: o rótulo da barra de abas.
-  Texto sobre laranja é tinta. `--rosado` só existe na marca.
-- O vermelho dentro da animação marca músculo ou lugar do erro, e só ali.
-  Vermelho escuro fora dela é ação destrutiva.
-- Space Grotesk em título, número e botão; fonte do sistema no texto corrido.
+- **Treinar pinta as manchas da vaca.** Preto quer dizer "está marcado": treino
+  escolhido, exercício feito, dia com sessão, meta da semana, descanso terminado,
+  opção da animação e o botão Concluir sessão. Fora disso, preto é só texto e
+  contorno.
+- Branco é o papel. Rosa é superfície. Rosa forte é a ação principal
+  (`.btn.forte`) e o descanso. Tudo nos tokens de `styles.css`; `--rosa` e
+  `--papel` também estão em `corDaBarra()` e no manifest.
+- Vermelho escuro é ação destrutiva ou aviso de texto incorreto. O vermelho dentro
+  da animação marca músculo ou lugar do erro, e só ali.
+- Canto em degraus de pixel, no token `--canto`. Sem raio, sem sombra. Ele recorta
+  a borda, então contorno é a peça pintada com um `::before` por dentro, e o foco
+  fica do lado de dentro.
+- Sem cartão: a lista vai direto no papel, e o aberto é uma faixa rosa de borda a
+  borda.
+- Sete tamanhos de letra: `--t-*` em Atkinson, nenhum abaixo de 14 px, e `--p-*` em
+  Jersey, sempre múltiplo de 10. Jersey em título, letra de treino e número;
+  Atkinson no resto. Título sem caixa alta.
+- Todo botão responde ao toque com `:active`. Só a mancha do exercício, a camada e
+  o cronômetro têm animação, e `prefers-reduced-motion` tira o deslocamento.
 - Português direto, sem travessão, sem emoji, sem frase motivacional.

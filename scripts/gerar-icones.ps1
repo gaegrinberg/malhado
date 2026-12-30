@@ -1,14 +1,14 @@
 # Gera os ícones do app. Ferramenta de autor, não faz parte do app.
 #
 # Desenho: a vaca malhada fazendo bíceps da etapa 14, a mesma que aparece no
-# selo do cabeçalho, sobre fundo tinta. A grade veio de uma imagem que o
+# capa da aba Hoje, sobre fundo preto. A grade veio de uma imagem que o
 # usuário escolheu, redesenhada célula a célula e depois retocada por ele à
 # mão num editor de pixels. Substituiu a cabeça de 16 por 14 da etapa 13.
 #
 # A grade abaixo é a mesma que está no SVG de index.html. Se mudar aqui, rode
 # o script e cole no index.html os três caminhos que ele imprime no fim, um
-# por cor. Legenda: '.' fundo, 'w' creme, 'o' laranja, 'p' rosado. O fundo
-# não é desenhado: aqui é o fundo do ícone, no cabeçalho é o selo em tinta.
+# por cor. Legenda: '.' fundo, 'w' branco, 'o' rosa forte, 'p' rosa. O fundo
+# não é desenhado: aqui é o fundo do ícone, na capa é a mancha preta.
 #
 # O lado da célula é inteiro e a figura é centralizada, senão a borda do pixel
 # cai no meio de um pixel de tela e o desenho sai borrado. É por isso que o
@@ -63,8 +63,8 @@ $GRADE = @(
   '.....................oooo......................'
 )
 
-$FUNDO = '#17161a'
-$CORES = @{ 'w' = '#f7f2e7'; 'o' = '#de5b26'; 'p' = '#eba27f' }
+$FUNDO = '#151217'
+$CORES = @{ 'w' = '#ffffff'; 'o' = '#ff8ea8'; 'p' = '#ffc0ce' }
 
 function New-Icone {
   param([string]$Arquivo, [int]$Tamanho, [double]$Escala)
@@ -140,6 +140,6 @@ New-Icone -Arquivo 'icon-maskable-512.png' -Tamanho 512 -Escala 0.56
 
 Write-Output ''
 Write-Output 'Caminhos para o SVG do index.html:'
-Write-Output ('m-creme   ' + (Get-CaminhoSvg 'w'))
-Write-Output ('m-laranja ' + (Get-CaminhoSvg 'o'))
-Write-Output ('m-rosado  ' + (Get-CaminhoSvg 'p'))
+Write-Output ('v-branco ' + (Get-CaminhoSvg 'w'))
+Write-Output ('v-forte  ' + (Get-CaminhoSvg 'o'))
+Write-Output ('v-rosa   ' + (Get-CaminhoSvg 'p'))

@@ -19,7 +19,7 @@
    são do domínio inteiro, então tudo aqui se limita ao que é deste app: nome
    de cache começado por "malhado-" e endereço dentro do escopo do registro.
    ========================================================================== */
-const VERSAO = "malhado-v16";
+const VERSAO = "malhado-v17";
 const CACHE_APP = VERSAO + "-app";
 
 /* O cache de mídia não leva a versão no nome, de propósito. Os arquivos são
@@ -35,7 +35,8 @@ const SHELL = [
   "./",
   "index.html",
   "styles.css",
-  "fontes/space-grotesk-latin.woff2",
+  "fontes/jersey10-latin.woff2",
+  "fontes/atkinson-hyperlegible-next-latin.woff2",
   "app.js",
   "lib/player3d.js",
   "manifest.webmanifest",

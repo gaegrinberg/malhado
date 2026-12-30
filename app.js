@@ -530,6 +530,89 @@ function concluidasNaSemana(ref){
    ========================================================================== */
 const $ = id => document.getElementById(id);
 
+/* ---- Manchas ----
+   A marca visual do app: o que está feito é uma mancha preta de vaca, em
+   pixel. A forma sai de um sorteio com semente, e por isso o mesmo dia e o
+   mesmo exercício têm sempre a mesma mancha. As cores ficam em styles.css. */
+function sorteio(semente){
+  let h = 7;
+  for(const c of String(semente)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return () => {
+    h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+    return h / 4294967296;
+  };
+}
+
+function svgPixel(w, h, d, classe){
+  return '<svg class="px ' + classe + '" viewBox="0 0 ' + w + " " + h +
+    '" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>';
+}
+
+/* Uma mancha solta. A borda anda a cada três linhas: a cada uma, sairia
+   serrilha e não mancha. */
+function mancha(semente, w, h){
+  const r = sorteio(semente);
+  let esq = 0, dir = 0, d = "";
+  for(let y = 0; y < h; y++){
+    if(y % 3 === 0){ esq = Math.floor(r() * 3); dir = Math.floor(r() * 3); }
+    const borda = Math.min(y, h - 1 - y);
+    const recuo = borda === 0 ? 2 : (borda === 1 ? 1 : 0);
+    const a = Math.max(esq, recuo) + (borda === 0 ? Math.floor(r() * 2) : 0);
+    const b = w - Math.max(dir, recuo) - (borda === 0 ? Math.floor(r() * 2) : 0);
+    d += "M" + a + " " + y + "H" + b + "v1H" + a + "z";
+  }
+  return svgPixel(w, h, d, "mancha");
+}
+
+/* As da semana são pequenas demais para sorteio: três desenhos que se
+   revezam. */
+const MANCHAS_SEMANA = [
+  "M3 0h4v1h2v2h1v3H9v1H7v1H3V7H1V6H0V3h1V1h2z",
+  "M2 0h5v1h2v1h1v4H9v1H6v1H3V7H1V5H0V2h1V1h1z",
+  "M4 0h4v1h1v2h1v3H8v1H6v1H2V7H1V6H0V3h1V2h1V1h2z"
+];
+
+/* A caixa vazia e o sinal de feito, no mesmo pixel da mancha. */
+const CAIXA = svgPixel(12, 12, "M2 0h8v1H2zM2 11h8v1H2zM0 2h1v8H0zM11 2h1v8h-1zM1 1h1v1H1zM10 1h1v1h-1zM1 10h1v1H1zM10 10h1v1h-1z", "caixa");
+const TIQUE = svgPixel(12, 10, "M10 0h2v2h-2zM8 2h2v2H8zM6 4h2v2H6zM0 4h2v2H0zM4 6h2v2H4zM2 6h2v2H2zM3 8h2v1H3z", "tique");
+
+/* O couro do mês, um desenho só atrás do calendário. Cada dia tem 12 por 14
+   pixels e a mancha pode passar até dois para o vizinho. Dias seguidos viram
+   uma mancha só. "semanas" é uma lista de sete datas, null no dia sem sessão. */
+function couroDoMes(semanas){
+  const L = 12, A = 14, w = 7 * L, h = semanas.length * A;
+  const grade = Array.from({length:h}, () => new Uint8Array(w));
+  const pinta = (x, y) => { if(x >= 0 && y >= 0 && x < w && y < h) grade[y][x] = 1; };
+  semanas.forEach((semana, j) => semana.forEach((iso, i) => {
+    if(!iso) return;
+    const r = sorteio(iso + "m");
+    let esq = 0, dir = 0;
+    for(let y = 0; y < A; y++){
+      const borda = Math.min(y, A - 1 - y);
+      const recuo = borda === 0 ? 1 : (borda === 1 ? 0 : -1);
+      if(y % 4 === 0){ esq = Math.floor(r() * 4) - 2; dir = Math.floor(r() * 4) - 2; }
+      if(borda > 0 && semana[i-1]) esq = -1;
+      if(borda > 0 && semana[i+1]) dir = -1;
+      for(let x = Math.max(esq, recuo); x < L - Math.max(dir, recuo); x++) pinta(i * L + x, j * A + y);
+    }
+    const ini = 2 + Math.floor(r() * 4), larg = 3 + Math.floor(r() * 4);
+    for(let x = ini; x < ini + larg; x++){
+      pinta(i * L + x, j * A - 1);
+      if(x > ini) pinta(i * L + x, j * A + A);
+    }
+  }));
+  let d = "";
+  grade.forEach((linha, y) => {
+    for(let x = 0; x < w; x++){
+      if(!linha[x]) continue;
+      const ini = x;
+      while(x < w && linha[x]) x++;
+      d += "M" + ini + " " + y + "H" + x + "v1H" + ini + "z";
+    }
+  });
+  return svgPixel(w, h, d, "mancha");
+}
+
 function renderCabecalho(){
   const d = new Date();
   $("hojeLabel").textContent = d.toLocaleDateString("pt-BR", {weekday:"short", day:"2-digit", month:"2-digit"});
@@ -546,6 +629,9 @@ function renderPicker(){
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = t.nome;
+    b.setAttribute("aria-label", "Treino " + t.nome);
+    /* Letra é grande; nome escrito por extenso usa a fonte de texto. */
+    if(String(t.nome).length > 3) b.classList.add("extenso");
     b.setAttribute("aria-pressed", String(!!s && s.treinoId === t.id));
     if(seq && seq.proximo === t) b.classList.add("proximo");
     b.addEventListener("click", () => selecionarTreino(t.id));
@@ -597,7 +683,8 @@ function renderSemana(){
   const meta = state.config.metaSemanal || 3;
   const n = concluidasNaSemana().length;
   $("weekCount").textContent = n + " de " + meta + " na semana";
-  $("weekFill").style.width = Math.min(100, (n/meta)*100) + "%";
+  $("semanaManchas").innerHTML = Array.from({length:meta}, (_, i) =>
+    svgPixel(10, 8, MANCHAS_SEMANA[i % MANCHAS_SEMANA.length], "mancha" + (i < n ? "" : " vazia"))).join("");
 }
 
 /* Qual exercício está aberto na sanfona da sessão, ou null se estão todos
@@ -617,11 +704,17 @@ function renderSessao(){
   const s = sessaoAtual();
   const box = $("sessao");
   const t = s ? treinoPorId(s.treinoId) : null;
+
+  /* O título mora na capa e existe também sem sessão aberta. Nome comprido não
+     cabe ao lado da vaca e desce para baixo dela, em letra menor. */
+  const titulo = t ? "Treino " + t.nome : "Hoje";
+  $("sessaoTitulo").textContent = titulo;
+  $("sessaoTitulo").classList.toggle("longo", titulo.length > 8);
+  $("sessaoFoco").textContent = t ? (t.foco || "") : "Escolha o treino.";
+
   if(!s || !t){ box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
 
-  $("sessaoTitulo").textContent = "Treino " + t.nome;
-  $("sessaoFoco").textContent = t.foco || "";
   $("cardioTexto").textContent = t.cardio || "";
   $("cardioBox").classList.toggle("hidden", !t.cardio);
   $("dataSessao").value = s.data;
@@ -689,18 +782,21 @@ function cardExercicio(s, item, indice){
   /* Dois alvos de toque separados, e agora ambos são botão de verdade. O
      quadrado marca como feito, o resto da linha abre e fecha. Até a etapa 5
      era a área do nome que marcava como feito, e não havia sanfona. */
+  const ex = exercicio(item.exId);
+  const thumb = ex && ex.thumb ? ex.thumb : "";
   const head = document.createElement("div");
   head.className = "ex-head";
 
   const check = document.createElement("button");
   check.type = "button";
   check.className = "ex-check";
-  check.innerHTML = '<span aria-hidden="true"></span>';
+  check.innerHTML = CAIXA + mancha(item.exId, 13, 11) + TIQUE;
   check.setAttribute("aria-pressed", String(!!e.feito));
   check.setAttribute("aria-label", "Marcar como feito: " + nome);
   check.addEventListener("click", () => {
     e.feito = !e.feito;
     el.classList.toggle("feito", e.feito);
+    abre.querySelector(".ex-presc").textContent = linhaDeBaixo(item, e, aberto);
     check.setAttribute("aria-pressed", String(e.feito));
     salvar();
     atualizarBotaoConcluir();
@@ -711,13 +807,15 @@ function cardExercicio(s, item, indice){
   abre.type = "button";
   abre.className = "ex-abre";
   abre.setAttribute("aria-expanded", String(aberto));
-  abre.innerHTML = '<div class="ex-nome"></div><div class="ex-presc"></div>';
+  abre.innerHTML = (thumb && !aberto ? '<img class="ex-thumb" alt="">' : "") +
+    '<div class="ex-txt"><div class="ex-nome"></div><div class="ex-presc"></div></div>';
+  if(thumb && !aberto) porMiniatura(abre.querySelector(".ex-thumb"), thumb);
   abre.querySelector(".ex-nome").textContent = nome;
-  abre.querySelector(".ex-presc").textContent = prescricao(item);
+  abre.querySelector(".ex-presc").textContent = linhaDeBaixo(item, e, aberto);
   abre.addEventListener("click", () => alternarAberto(item.exId));
 
-  head.appendChild(check);
   head.appendChild(abre);
+  head.appendChild(check);
   el.appendChild(head);
 
   if(!aberto) return el;
@@ -725,11 +823,22 @@ function cardExercicio(s, item, indice){
   const corpo = document.createElement("div");
   corpo.className = "ex-corpo";
 
-  if(item.obs){
-    const obs = document.createElement("div");
-    obs.className = "ex-obs";
-    obs.textContent = item.obs;
-    corpo.appendChild(obs);
+  if(item.obs || thumb){
+    const meio = document.createElement("div");
+    meio.className = "ex-meio";
+    if(thumb){
+      const img = document.createElement("img");
+      img.alt = "";
+      porMiniatura(img, thumb);
+      meio.appendChild(img);
+    }
+    if(item.obs){
+      const obs = document.createElement("div");
+      obs.className = "ex-obs";
+      obs.textContent = item.obs;
+      meio.appendChild(obs);
+    }
+    corpo.appendChild(meio);
   }
 
   const campos = document.createElement("div");
@@ -744,7 +853,7 @@ function cardExercicio(s, item, indice){
      Desde a etapa 7 ela divide a linha com o botão de descanso, que vem
      primeiro por ser tocado uma vez por série, e o rótulo encurtou para
      "Ficha": "Descansar 90s" mais "Ficha de execução" não cabem na mesma
-     linha nem em 390 px de tela, e empilhar as duas pílulas devolve altura
+     linha nem em 390 px de tela, e empilhar os dois botões devolve altura
      de rolagem que a etapa 6 tinha acabado de tirar. O nome inteiro
      continua no aria-label. */
   const acoes = document.createElement("div");
@@ -753,7 +862,7 @@ function cardExercicio(s, item, indice){
   if(item.descanso){
     const btnDescanso = document.createElement("button");
     btnDescanso.type = "button";
-    btnDescanso.className = "btn curto";
+    btnDescanso.className = "btn forte";
     btnDescanso.textContent = "Descansar " + item.descanso + "s";
     btnDescanso.setAttribute("aria-label", "Iniciar descanso de " + item.descanso + " segundos: " + nome);
     btnDescanso.addEventListener("click", () => iniciarDescanso(item.descanso, item.exId));
@@ -762,7 +871,7 @@ function cardExercicio(s, item, indice){
 
   const btnFicha = document.createElement("button");
   btnFicha.type = "button";
-  btnFicha.className = "btn curto";
+  btnFicha.className = "btn";
   btnFicha.textContent = "Ficha";
   btnFicha.setAttribute("aria-label", "Ficha de execução: " + nome);
   btnFicha.addEventListener("click", () => abrirFicha(item.exId, item, btnFicha));
@@ -784,6 +893,22 @@ function descansoAoMarcar(item){
   if(!s || !t) return;
   const falta = t.itens.some(it => !(s.entradas[it.exId] || {}).feito);
   if(falta) iniciarDescanso(item.descanso, item.exId);
+}
+
+/* Sem internet e fora do cache a miniatura some, em vez de virar ícone de
+   arquivo quebrado. */
+function porMiniatura(img, endereco){
+  img.onerror = () => { img.remove(); };
+  img.src = endereco;
+}
+
+/* A segunda linha do exercício. Feito e fechado mostra o que foi registrado,
+   que é o que interessa depois da série; no resto do tempo é a prescrição. A
+   carga é texto livre, então só ganha "kg" quando é um número sozinho. */
+function linhaDeBaixo(item, e, aberto){
+  const carga = String(e.carga || "").trim(), reps = String(e.reps || "").trim();
+  const feito = [/^\d+([.,]\d+)?$/.test(carga) ? carga + " kg" : carga, reps].filter(x => x).join(", ");
+  return e.feito && !aberto && feito ? feito : prescricao(item);
 }
 
 /* O descanso agora é número em segundos, e não mais o texto "90s". */
@@ -839,7 +964,7 @@ function atualizarBotaoConcluir(){
     $("msgSessao").textContent = "Toque no botão para desfazer a conclusão.";
   }else{
     /* Rótulo curto porque em 360 px de tela "Marcar sessão como concluída"
-       mais a contagem quebra em duas linhas dentro da pílula. */
+       mais a contagem quebra em duas linhas dentro do botão. */
     btn.textContent = "Concluir sessão (" + feitos + " de " + t.itens.length + ")";
     btn.classList.add("primary");
     btn.disabled = false;
@@ -930,10 +1055,12 @@ function renderCalendario(){
      semana em que ele acaba, então tem cinco ou seis linhas. Dia de outro mês
      não é desenhado: fica a célula vazia, que é o que dá ao mês a sua forma. */
   const tbody = document.createElement("tbody");
+  const manchas = [];
   const fimMes = new Date(mesCal.getFullYear(), mesCal.getMonth()+1, 0);
   let semana = inicioSemana(mesCal);
   while(semana <= fimMes){
     const tr = document.createElement("tr");
+    manchas.push([]);
     for(let d = 0; d < 7; d++){
       const dia = somaDias(semana, d);
       const td = document.createElement("td");
@@ -941,9 +1068,12 @@ function renderCalendario(){
       cel.className = "cell";
       if(dia.getMonth() !== mesCal.getMonth()){
         cel.classList.add("fora");
+        manchas[manchas.length-1].push(null);
       }else{
         const iso = isoDe(dia);
+        manchas[manchas.length-1].push(mapa[iso] ? iso : null);
         if(mapa[iso]) cel.classList.add("has");
+        if(mapa[iso] && mapa[iso].length > 3) cel.classList.add("extenso");
         if(iso === hoje) cel.classList.add("today");
         if(iso > hoje) cel.classList.add("future");
         cel.innerHTML = '<div class="d"></div><div class="w"></div>';
@@ -957,6 +1087,7 @@ function renderCalendario(){
     semana = somaDias(semana, 7);
   }
   tabela.appendChild(tbody);
+  $("couroMes").innerHTML = couroDoMes(manchas);
 
   /* A contagem é de sessões e não de dias marcados: dois treinos no mesmo dia
      dividem uma célula. */
@@ -1032,8 +1163,8 @@ function renderSessoes(){
     : (todas.length === 1 ? "Uma sessão registrada." : todas.length + " sessões registradas.");
 }
 
-/* Uma sessão da lista. A letra do treino no quadrado é a mesma informação da
-   célula do calendário, e por isso é laranja pelo mesmo motivo: sessão
+/* Uma sessão da lista. A letra do treino na mancha é a mesma informação da
+   célula do calendário, e por isso é preta pelo mesmo motivo: sessão
    concluída está marcada. Treino apagado depois de registrado vira ponto de
    interrogação, também como no calendário. */
 function linhaSessao(s){
@@ -1043,12 +1174,13 @@ function linhaSessao(s){
   const linha = document.createElement("div");
   linha.className = "sess";
   linha.innerHTML =
-    '<div class="sess-letra"></div>' +
+    '<div class="sess-letra">' + mancha(s.data, 13, 11) + "<span></span></div>" +
     '<div class="sess-txt"><div class="sess-data"></div><div class="sess-sub"></div></div>' +
     '<div class="sess-num"></div>';
 
   const letra = linha.querySelector(".sess-letra");
-  letra.textContent = t ? t.nome : "?";
+  letra.querySelector("span").textContent = t ? t.nome : "?";
+  if(t && String(t.nome).length > 3) letra.classList.add("extenso");
   if(s.concluida) letra.classList.add("feita");
 
   linha.querySelector(".sess-data").textContent = dataComDia(s.data);
@@ -1148,6 +1280,8 @@ function irParaAba(id){
   }
   if(id === "treinos") renderEditor();
   if(id === "catalogo") renderAbaCatalogo();
+  document.body.classList.toggle("na-hoje", id === "hoje");
+  corDaBarra();
 
   Object.keys(PAINEL).forEach(a => $(PAINEL[a]).classList.toggle("hidden", a !== id));
   document.querySelectorAll(".aba").forEach(b => {
@@ -1162,10 +1296,17 @@ function irParaAba(id){
 /* ---- Camadas ---- */
 let camadasAbertas = 0;
 
+/* A barra de estado do Android continua a cor do topo da tela. Os valores são
+   --rosa e --papel de styles.css: atributo de meta não aceita var(). */
+function corDaBarra(){
+  $("corBarra").setAttribute("content", camadasAbertas || abaAtual === "hoje" ? "#ffc0ce" : "#ffffff");
+}
+
 function travarFundo(){
   camadasAbertas++;
   document.body.style.overflow = "hidden";
   document.body.classList.add("com-camada");
+  corDaBarra();
 }
 
 function soltarFundo(){
@@ -1173,6 +1314,7 @@ function soltarFundo(){
   if(camadasAbertas === 0){
     document.body.style.overflow = "";
     document.body.classList.remove("com-camada");
+    corDaBarra();
   }
 }
 
@@ -1553,7 +1695,7 @@ function fecharFicha(){
 
    Carga e repetições em dois gráficos empilhados, e não duas linhas no mesmo.
    Duas linhas no mesmo gráfico pedem duas escalas de y e duas cores, e a
-   única cor com significado neste app é o laranja, que quer dizer "está
+   única cor com significado neste app é o preto, que quer dizer "está
    marcado" e não pode virar nome de série. Empilhados, os dois compartilham o
    eixo x e cada um fica com a altura inteira para ele.
 
@@ -1696,7 +1838,7 @@ function graficoDeMetrica(rotulo, unidade, pontos, chave, semTitulo){
   /* A superfície recuada é um retângulo e não o fundo do SVG inteiro, para as
      datas caberem embaixo dela: dentro da caixa elas encostam na linha de
      baixo e no primeiro ponto. */
-  svg.appendChild(svgEl("rect", {class:"g-fundo", x:0, y:0, width:320, height:80, rx:12}));
+  svg.appendChild(svgEl("rect", {class:"g-fundo", x:0, y:0, width:320, height:80}));
 
   /* Grade: só os extremos da escala, com o valor escrito à esquerda. Mais
      linhas do que isto, em 92 unidades de altura, viram hachura. */
@@ -1718,18 +1860,19 @@ function graficoDeMetrica(rotulo, unidade, pontos, chave, semTitulo){
   });
   svg.appendChild(svgEl("path", {class:"g-linha", d:d.trim()}));
 
-  /* O último registro é um ponto maior com anel da cor do fundo. É o que se
-     procura primeiro ao abrir a ficha, e o anel o separa do vizinho quando os
-     vinte pontos ficam juntos. Não é laranja: laranja quer dizer "está
-     marcado", e o gráfico não marca nada. */
+  /* Os pontos são quadrados, no pixel do resto do app. O último registro é
+     maior e tem anel da cor do fundo: é o que se procura primeiro ao abrir a
+     ficha, e o anel o separa do vizinho quando os vinte ficam juntos. */
   pontos.forEach((p, i) => {
     if(p[chave] == null) return;
     const ehUltimo = p === ultimo;
-    svg.appendChild(svgEl("circle", {
+    const lado = ehUltimo ? 9 : 5;
+    svg.appendChild(svgEl("rect", {
       class: "g-ponto" + (ehUltimo ? " g-ultimo" : ""),
-      cx: px(i).toFixed(1),
-      cy: py(p[chave]).toFixed(1),
-      r: ehUltimo ? 4 : 2.6
+      x: (px(i) - lado / 2).toFixed(1),
+      y: (py(p[chave]) - lado / 2).toFixed(1),
+      width: lado,
+      height: lado
     }));
   });
 

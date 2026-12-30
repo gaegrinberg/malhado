@@ -13,47 +13,68 @@
 
 <!-- Instalação como app. -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ede6d8">
+<!-- Rosa na capa e nas camadas, branco nas outras abas. Quem troca e app.js. -->
+<meta name="theme-color" id="corBarra" content="#ffc0ce">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icones/icon-192.png">
 <link rel="apple-touch-icon" href="icones/icon-192.png">
 
-<!-- A fonte é asset local, não CDN. O preload evita o piscar do texto na fonte
+<!-- As fontes são asset local, não CDN. O preload evita o piscar do texto na fonte
      do sistema no primeiro acesso. crossorigin é obrigatório para fonte mesmo
      na mesma origem, senão o navegador baixa duas vezes. -->
-<link rel="preload" href="fontes/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/jersey10-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="na-hoje">
 
-<header>
-  <div class="marca">
-    <!-- Vaca malhada fazendo bíceps, pixel art numa grade de 47 por 36,
-         pintada à mão pelo usuário na etapa 14. Ela é creme sobre fundo preto
-         e não tem contorno, então sobre o creme do cabeçalho sumiria: por isso
-         vive dentro de um selo em tinta, que é o próprio ícone do app em
-         miniatura. Um caminho por cor; o fundo não é desenhado, é o selo. A
-         mesma grade está em scripts/gerar-icones.ps1, que gera os PNG e
-         imprime estes três caminhos. -->
-    <span class="marca-selo">
-      <svg viewBox="0 0 47 36" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
-        <path class="m-creme" d="M25 0h1v1h-1zM13 1h1v1h-1zM26 1h1v1h-1zM12 2h2v1h-2zM26 2h2v1h-2zM12 3h2v1h-2zM25 3h3v1h-3zM12 4h3v1h-3zM16 4h4v1h-4zM25 4h2v1h-2zM13 5h2v1h-2zM15 10h2v1h-2zM19 10h5v1h-5zM26 10h1v1h-1zM14 11h3v1h-3zM18 11h1v1h-1zM20 11h3v1h-3zM24 11h1v1h-1zM26 11h1v1h-1zM14 12h4v1h-4zM20 12h3v1h-3zM26 12h1v1h-1zM15 13h11v1h-11zM16 14h3v1h-3zM33 14h4v1h-4zM16 15h2v1h-2zM32 15h6v1h-6zM16 16h1v1h-1zM32 16h6v1h-6zM16 17h1v1h-1zM33 17h6v1h-6zM16 18h1v1h-1zM36 18h3v1h-3zM14 19h2v1h-2zM35 19h4v1h-4zM14 20h3v1h-3zM35 20h5v1h-5zM10 21h8v1h-8zM27 21h3v1h-3zM31 21h2v1h-2zM35 21h5v1h-5zM9 22h4v1h-4zM15 22h5v1h-5zM26 22h8v1h-8zM35 22h5v1h-5zM8 23h3v1h-3zM17 23h17v1h-17zM35 23h5v1h-5zM8 24h3v1h-3zM17 24h7v1h-7zM25 24h4v1h-4zM31 24h9v1h-9zM8 25h3v1h-3zM17 25h6v1h-6zM25 25h5v1h-5zM31 25h9v1h-9zM7 26h4v1h-4zM17 26h5v1h-5zM27 26h3v1h-3zM31 26h8v1h-8zM7 27h5v1h-5zM17 27h4v1h-4zM28 27h2v1h-2zM32 27h4v1h-4zM6 28h4v1h-4zM11 28h2v1h-2zM15 28h5v1h-5zM29 28h1v1h-1zM6 29h5v1h-5zM14 29h5v1h-5zM29 29h1v1h-1zM6 30h7v1h-7zM15 30h5v1h-5zM29 30h1v1h-1zM7 31h8v1h-8zM16 31h5v1h-5zM28 31h1v1h-1zM8 32h8v1h-8zM17 32h5v1h-5zM27 32h2v1h-2zM11 33h5v1h-5zM17 33h6v1h-6zM25 33h4v1h-4zM13 34h3v1h-3zM17 34h12v1h-12z"/>
-        <path class="m-laranja" d="M16 6h11v1h-11zM15 7h12v1h-12zM42 7h1v1h-1zM15 8h12v1h-12zM42 8h1v1h-1zM15 9h1v1h-1zM41 9h1v1h-1zM44 11h2v1h-2zM1 12h1v1h-1zM42 12h2v1h-2zM2 13h1v1h-1zM3 14h1v1h-1zM43 15h1v1h-1zM1 16h2v1h-2zM44 16h2v1h-2zM3 17h2v1h-2zM2 19h2v1h-2zM1 20h1v1h-1zM21 35h4v1h-4z"/>
-        <path class="m-rosado" d="M28 6h3v1h-3zM10 7h3v1h-3zM28 7h1v1h-1zM31 7h1v1h-1zM8 8h2v1h-2zM13 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM8 9h2v1h-2zM13 9h1v1h-1zM28 9h2v1h-2zM10 10h3v1h-3zM20 14h7v1h-7zM19 15h9v1h-9zM18 16h2v1h-2zM22 16h3v1h-3zM27 16h2v1h-2zM18 17h2v1h-2zM22 17h3v1h-3zM27 17h2v1h-2zM18 18h11v1h-11zM18 19h2v1h-2zM27 19h1v1h-1zM19 20h7v1h-7zM20 21h6v1h-6z"/>
-      </svg>
-    </span>
-    <h1>Malhado</h1>
+<!-- CABECALHO E CAPA
+     Um cabecalho so para as cinco abas. Na aba Hoje ele cresce e vira a capa:
+     a vaca, o treino do dia, o seletor e a semana. Quem mostra e esconde essa
+     parte e a classe na-hoje do body, posta por app.js ao trocar de aba. -->
+<header class="capa">
+  <!-- Vaca malhada fazendo bíceps, pixel art numa grade de 47 por 36, pintada à
+       mão pelo usuário na etapa 14. As manchas dela são o fundo, e por isso ela
+       vive sobre a mancha preta. Um caminho por cor. A mesma grade está em
+       scripts/gerar-icones.ps1, que gera os PNG e imprime estes três caminhos.
+       Cada pixel da grade tem 3 px de tela, e os da mancha têm 4. -->
+  <div class="couro" aria-hidden="true">
+    <svg class="couro-mancha" viewBox="0 0 53 37" shape-rendering="crispEdges" focusable="false"><path d="M2 0H53v1H2zM1 1H53v1H1zM1 2H53v1H1zM0 3H53v1H0zM0 4H53v1H0zM1 5H53v1H1zM1 6H53v1H1zM2 7H53v1H2zM3 8H53v1H3zM3 9H53v1H3zM4 10H53v1H4zM4 11H53v1H4zM5 12H53v1H5zM5 13H53v1H5zM4 14H53v1H4zM4 15H53v1H4zM5 16H53v1H5zM6 17H53v1H6zM6 18H53v1H6zM7 19H53v1H7zM8 20H53v1H8zM8 21H53v1H8zM9 22H53v1H9zM10 23H53v1H10zM11 24H53v1H11zM11 25H53v1H11zM12 26H53v1H12zM14 27H53v1H14zM16 28H53v1H16zM17 29H53v1H17zM18 30H53v1H18zM19 31H53v1H19zM21 32H53v1H21zM24 33H53v1H24zM27 34H53v1H27zM31 35H53v1H31zM37 36H53v1H37z"/></svg>
+    <svg class="vaca" viewBox="0 0 47 36" shape-rendering="crispEdges" focusable="false">
+      <path class="v-branco" d="M25 0h1v1h-1zM13 1h1v1h-1zM26 1h1v1h-1zM12 2h2v1h-2zM26 2h2v1h-2zM12 3h2v1h-2zM25 3h3v1h-3zM12 4h3v1h-3zM16 4h4v1h-4zM25 4h2v1h-2zM13 5h2v1h-2zM15 10h2v1h-2zM19 10h5v1h-5zM26 10h1v1h-1zM14 11h3v1h-3zM18 11h1v1h-1zM20 11h3v1h-3zM24 11h1v1h-1zM26 11h1v1h-1zM14 12h4v1h-4zM20 12h3v1h-3zM26 12h1v1h-1zM15 13h11v1h-11zM16 14h3v1h-3zM33 14h4v1h-4zM16 15h2v1h-2zM32 15h6v1h-6zM16 16h1v1h-1zM32 16h6v1h-6zM16 17h1v1h-1zM33 17h6v1h-6zM16 18h1v1h-1zM36 18h3v1h-3zM14 19h2v1h-2zM35 19h4v1h-4zM14 20h3v1h-3zM35 20h5v1h-5zM10 21h8v1h-8zM27 21h3v1h-3zM31 21h2v1h-2zM35 21h5v1h-5zM9 22h4v1h-4zM15 22h5v1h-5zM26 22h8v1h-8zM35 22h5v1h-5zM8 23h3v1h-3zM17 23h17v1h-17zM35 23h5v1h-5zM8 24h3v1h-3zM17 24h7v1h-7zM25 24h4v1h-4zM31 24h9v1h-9zM8 25h3v1h-3zM17 25h6v1h-6zM25 25h5v1h-5zM31 25h9v1h-9zM7 26h4v1h-4zM17 26h5v1h-5zM27 26h3v1h-3zM31 26h8v1h-8zM7 27h5v1h-5zM17 27h4v1h-4zM28 27h2v1h-2zM32 27h4v1h-4zM6 28h4v1h-4zM11 28h2v1h-2zM15 28h5v1h-5zM29 28h1v1h-1zM6 29h5v1h-5zM14 29h5v1h-5zM29 29h1v1h-1zM6 30h7v1h-7zM15 30h5v1h-5zM29 30h1v1h-1zM7 31h8v1h-8zM16 31h5v1h-5zM28 31h1v1h-1zM8 32h8v1h-8zM17 32h5v1h-5zM27 32h2v1h-2zM11 33h5v1h-5zM17 33h6v1h-6zM25 33h4v1h-4zM13 34h3v1h-3zM17 34h12v1h-12z"/>
+      <path class="v-forte" d="M16 6h11v1h-11zM15 7h12v1h-12zM42 7h1v1h-1zM15 8h12v1h-12zM42 8h1v1h-1zM15 9h1v1h-1zM41 9h1v1h-1zM44 11h2v1h-2zM1 12h1v1h-1zM42 12h2v1h-2zM2 13h1v1h-1zM3 14h1v1h-1zM43 15h1v1h-1zM1 16h2v1h-2zM44 16h2v1h-2zM3 17h2v1h-2zM2 19h2v1h-2zM1 20h1v1h-1zM21 35h4v1h-4z"/>
+      <path class="v-rosa" d="M28 6h3v1h-3zM10 7h3v1h-3zM28 7h1v1h-1zM31 7h1v1h-1zM8 8h2v1h-2zM13 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM8 9h2v1h-2zM13 9h1v1h-1zM28 9h2v1h-2zM10 10h3v1h-3zM20 14h7v1h-7zM19 15h9v1h-9zM18 16h2v1h-2zM22 16h3v1h-3zM27 16h2v1h-2zM18 17h2v1h-2zM22 17h3v1h-3zM27 17h2v1h-2zM18 18h11v1h-11zM18 19h2v1h-2zM27 19h1v1h-1zM19 20h7v1h-7zM20 21h6v1h-6z"/>
+    </svg>
   </div>
-  <div class="meta" id="hojeLabel"></div>
+  <h1>Malhado</h1>
+  <div class="hoje" id="hojeLabel"></div>
+
+  <div class="capa-hoje">
+    <h2 class="capa-titulo" id="sessaoTitulo"></h2>
+    <p class="capa-foco" id="sessaoFoco"></p>
+    <!-- Os botoes sao gerados por app.js a partir dos treinos salvos, para o
+         editor da etapa 5 poder criar treinos alem de A, B e C. -->
+    <div class="picker" id="picker" role="group" aria-label="Treino do dia"></div>
+    <!-- O que vem depois do ultimo treino concluido. Some quando ha sessao. -->
+    <div class="sequencia hidden" id="sequencia">
+      <div class="sequencia-nome" id="sequenciaNome"></div>
+      <div id="sequenciaTexto"></div>
+    </div>
+    <!-- Uma mancha por sessao da meta semanal. Preta e a que ja foi feita. -->
+    <div class="semana">
+      <div class="semana-manchas" id="semanaManchas" aria-hidden="true"></div>
+      <div id="weekCount"></div>
+    </div>
+    <div class="msg" id="msgTreino"></div>
+  </div>
 </header>
 
 <!-- AVISO DE BACKUP VENCIDO
      Fica fora dos paineis, entre o cabecalho e a aba aberta, porque e aviso do
      app inteiro e nao de uma aba: o risco de perder o historico nao muda de
      lugar quando o usuario vai olhar o calendario.
-     Nao e laranja nem vermelho: laranja quer dizer "esta marcado" e vermelho e
-     acao destrutiva. O que destaca esta faixa dos outros cartoes e o contorno
-     de tinta no lugar do fio de cabelo. -->
+     Nao e preto nem vermelho: preto quer dizer "esta marcado" e vermelho e
+     acao destrutiva. O que destaca esta faixa e o contorno de pixel. -->
 <section id="secaoBackup" class="hidden">
   <div class="backup-aviso">
     <div class="lbl" id="backupTitulo"></div>
@@ -75,28 +96,6 @@
 <!-- ABA HOJE. O treino do dia e a sessao em edicao. E a aba que abre. -->
 <div class="painel" id="pnHoje">
 
-  <!-- SELETOR DE TREINO + PROGRESSO SEMANAL
-       Único bloco preto da tela. É o que faz o resto do app parar de disputar
-       atenção com o treino do dia. -->
-  <section>
-    <div class="destaque">
-      <h2>Treino do dia</h2>
-      <!-- Os botoes sao gerados por app.js a partir dos treinos salvos, para o
-           editor da etapa 5 poder criar treinos alem de A, B e C. -->
-      <div class="picker" id="picker"></div>
-      <!-- O que vem depois do ultimo treino concluido. Some quando ha sessao. -->
-      <div class="sequencia hidden" id="sequencia">
-        <div class="sequencia-nome" id="sequenciaNome"></div>
-        <div class="meta" id="sequenciaTexto"></div>
-      </div>
-      <div class="weekbar">
-        <div class="track"><div class="fill" id="weekFill"></div></div>
-        <div class="meta" id="weekCount">0 de 3 na semana</div>
-      </div>
-      <div class="msg" id="msgTreino"></div>
-    </div>
-  </section>
-
   <!-- SESSÃO DE OUTRO DIA SEM CONCLUIR
        O app não reabre nela, para o treino de hoje não ser gravado por cima. -->
   <section id="secaoPendente" class="hidden">
@@ -112,9 +111,6 @@
 
   <!-- SESSÃO ATUAL -->
   <section id="sessao" class="hidden">
-    <div class="card">
-      <h2 class="titulo-sessao" id="sessaoTitulo"></h2>
-      <div class="meta" id="sessaoFoco"></div>
       <div class="sessao-campos">
         <div class="field">
           <!-- Sem a unidade no rotulo: em 360 px de tela "Peso corporal (kg)"
@@ -127,10 +123,8 @@
         <div class="field">
           <label for="dataSessao">Data</label>
           <input id="dataSessao" type="date">
-          <div class="last"></div>
         </div>
       </div>
-    </div>
 
     <!-- Sanfona: so um exercicio fica aberto por vez. Montada por app.js. -->
     <div id="lista"></div>
@@ -158,7 +152,12 @@
         <button class="cal-nav" id="calAnterior" type="button" aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
         <button class="cal-nav" id="calProximo" type="button" aria-label="Mês seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
       </div>
-      <table class="cal" id="cal"></table>
+      <!-- As manchas dos dias treinados sao um desenho so por tras da tabela,
+           para uma passar de um dia ao outro. Montado por app.js. -->
+      <div class="couro-mes">
+        <div id="couroMes" aria-hidden="true"></div>
+        <table class="cal" id="cal"></table>
+      </div>
       <div class="legend" id="legendaCal"></div>
     </div>
   </section>
@@ -174,7 +173,7 @@
   </section>
 
   <section>
-    <div class="card">
+    <div class="card faixa-rosa">
       <h2>Sessões registradas</h2>
       <div id="listaSessoes"></div>
       <div class="legend" id="legendaSessoes"></div>

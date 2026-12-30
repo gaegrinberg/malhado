@@ -1,101 +1,90 @@
 /* ==========================================================================
-   MALHADO. FOLHA DE ESTILO ÚNICA.
+   MALHADO. FOLHA DE ESTILO ÚNICA. DIREÇÃO "MANCHA"
 
-   Etapa 6. O visual anterior era provisório, herdado da primeira versão:
-   tons de cinza e uma borda de 1 px separando tudo, sem hierarquia.
+   A ideia é uma só: treinar pinta as manchas da vaca. O que está feito é uma
+   mancha preta em pixel, e o mês vai ficando malhado.
 
-   Três decisões governam este arquivo.
+   Quatro decisões governam este arquivo.
 
-   1. Tema claro fixo. Não há prefers-color-scheme. A imagem do exercício tem
-      fundo branco fixo e no tema escuro virava uma mancha no meio da ficha.
-      Com um tema só, a paleta pode ser afinada de verdade.
-   2. Três cores, não uma escala de cinzas: creme, tinta e laranja. A
-      separação entre superfícies vem do fundo, não da borda. Onde há borda,
-      ela é fio de cabelo e existe para definir alvo de toque.
-   3. O laranja tem um significado só, "está marcado": treino selecionado,
-      exercício feito, dia com sessão, e o botão que marca a sessão como
-      concluída. Nada mais é laranja, senão a cor deixa de informar.
+   1. Preto quer dizer "está marcado": treino selecionado, exercício feito, dia
+      com sessão, sessão da semana, opção escolhida na animação e o botão que
+      conclui a sessão. Fora disso, preto é só texto e contorno.
+   2. Branco é o papel, e as miniaturas somem nele. Rosa é superfície: capa,
+      exercício aberto, campo, camada. Rosa forte é a ação principal e o
+      descanso.
+   3. Tudo que tem canto tem canto em degraus de pixel, o mesmo da vaca. Não há
+      raio, sombra nem cartão: a lista vai direto no papel.
+   4. Duas fontes. Jersey 10, em pixel, em título e número. Atkinson
+      Hyperlegible Next em todo o resto, porque se lê de longe e suado.
+
+   Tema claro fixo, porque a miniatura e a animação têm fundo branco.
    ========================================================================== */
 
 /* ==========================================================================
-   FONTE
-   Space Grotesk, licença OFL, arquivo em fontes/ e versionado no repositório.
-   Não é CDN nem passo de build: é asset local, entra no cache do service
-   worker e funciona offline. Subconjunto latin, que cobre o português.
-   Variável de 400 a 700 num arquivo só, 22 KB.
-
-   Usada em título, nome de exercício, número e rótulo de botão. Texto corrido
-   continua na fonte do sistema: fonte de display em 13 px de texto corrido lê
-   pior que o Roboto do Android.
+   FONTES
+   Licença OFL, em fontes/. São asset local: entram no cache do service worker
+   e funcionam offline. Subconjunto latin, que cobre o português. 47 KB as duas.
+   A Jersey 10 tem um peso só, e o navegador não pode inventar o negrito dela.
    ========================================================================== */
 @font-face{
-  font-family:"Space Grotesk";
-  src:url("fontes/space-grotesk-latin.woff2") format("woff2");
-  font-weight:400 700;
-  font-style:normal;
-  font-display:swap;
+  font-family:"Jersey 10";
+  src:url("fontes/jersey10-latin.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:"Atkinson Hyperlegible Next";
+  src:url("fontes/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  font-weight:400 800;font-style:normal;font-display:swap;
 }
 
 /* ==========================================================================
    TOKENS
-   Para trocar a aparência, altere apenas o que está aqui.
+   Para trocar a aparência, altere apenas o que está aqui. --rosa e --papel
+   também estão em corDaBarra(), no app.js, e no manifest.
    ========================================================================== */
 :root{
-  /* Superfícies, do fundo da página para o que está por cima. */
-  --papel:#ede6d8;      /* fundo da página e fundo de campo */
-  --cartao:#f7f2e7;     /* cartão, item de lista */
-  --rebaixo:#e3dbca;    /* célula vazia, item já feito, superfície recuada */
-  --linha:#ded4c1;      /* fio de cabelo, só onde define alvo de toque */
+  --papel:#ffffff;
+  --rosa:#ffc0ce;         /* capa, topo das camadas, aba aberta, hoje */
+  --rosa-claro:#ffe8ed;   /* exercício aberto, campo, botão comum */
+  --rosa-forte:#ff8ea8;   /* ação principal e descanso */
+  --preto:#151217;        /* texto, e a mancha */
+  --cinza:#5a4f59;        /* texto secundário, 6,5 sobre o rosa claro */
+  --linha:#c9b3bb;        /* fio que separa a zona de apagar, e só ele */
 
-  /* Tinta. O preto também é superfície: o cartão do treino do dia é preto. */
-  --tinta:#17161a;
-  --tinta-2:#665f53;    /* texto secundário, 5,6 de contraste sobre o cartão */
-  --sobre-tinta:#f2ecdf;
-
-  /* Laranja. Significa "está marcado". Texto sobre laranja é tinta e não
-     branco: branco sobre este laranja dá 3,7 de contraste e reprova para
-     texto de 16 px, tinta sobre laranja dá 5,3 e passa. */
-  --laranja:#de5b26;
-  --sobre-laranja:#17161a;
-  /* Laranja apagado, do rótulo das abas fechadas. Recua por ter menos cor, e
-     não por ser mais escuro: o laranja cheio dá 4,8 de contraste sobre a
-     tinta, então qualquer versão escurecida dele reprova em texto deste
-     tamanho. Não usar em superfície clara. */
-  --laranja-fraco:#b87f63;
-  /* Rosado. Existe só na marca da etapa 14, no focinho e nas orelhas da
-     vaca, e em mais nenhum lugar: não é estado nem superfície. */
-  --rosado:#eba27f;
-
-  --perigo:#a32e1e;
-  --perigo-linha:#dcc0b6;
+  --perigo:#a3152e;
 
   /* Tamanhos de letra. São só estes sete: tamanho novo é sinal de que falta
-     decidir que papel o texto tem. Nada abaixo de 12 px. */
-  --t-nota:12px;        /* aba, dia do calendário, eixo de gráfico */
-  --t-apoio:13px;       /* rótulo de campo, prescrição, legenda */
-  --t-texto:15px;       /* texto corrido */
-  --t-nome:16px;        /* título de cartão, nome de exercício, botão */
-  --t-campo:18px;       /* campo do editor, treino do seletor */
-  --t-numero:20px;      /* carga, repetições e peso */
-  --t-titulo:26px;      /* título da tela e tempo do descanso */
+     decidir que papel o texto tem. Nada abaixo de 14 px. */
+  --t-nota:14px;          /* aba, prescrição, legenda, dia do calendário */
+  --t-texto:16px;         /* texto corrido e rótulo de campo */
+  --t-nome:18px;          /* nome de exercício, botão, campo de texto */
+  --t-aberto:22px;        /* nome do exercício aberto */
+  /* Os de pixel são múltiplos de 10, a grade em que a Jersey foi desenhada. */
+  --p-titulo:30px;        /* título de seção, letra na mancha, nome da ficha */
+  --p-tela:40px;          /* título da tela, letra do seletor, carga e repetições */
+  --p-capa:60px;          /* título da capa e tempo do descanso */
 
   /* Movimento. Só responde a toque ou mostra de onde uma camada veio. */
   --saida:cubic-bezier(.23,1,.32,1);
-  --pressao:rgba(23,22,26,.07);
+  --pressao:rgba(21,18,23,.07);
 
-  /* O raio diminui com o papel: cartão, linha de lista, campo. */
-  --r-cartao:20px;
-  --r-linha:14px;
-  --r-campo:12px;
-  --r-pilula:999px;
+  /* Canto em degraus de 4 px. Recorta também o que sai da caixa, e por isso o
+     contorno de foco fica para dentro. */
+  --canto:polygon(
+    0 8px,4px 8px,4px 4px,8px 4px,8px 0,
+    calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,
+    100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,
+    8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+
   --tap:48px;
+  --margem:16px;          /* da página. As faixas de cor a desfazem para sangrar */
   /* Altura da barra de abas, sem a area segura do aparelho. Entra no fim da
      pagina, no fim do corpo das camadas e na posicao do cronometro, que
      assenta em cima dela. */
-  --h-abas:56px;
+  --h-abas:62px;
 
-  --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --texto:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pixel:"Jersey 10",ui-monospace,monospace;
+  --texto:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 
 /* ==========================================================================
@@ -106,11 +95,12 @@ html{color-scheme:light}
 html,body{margin:0;padding:0}
 body{
   background:var(--papel);
-  color:var(--tinta);
-  font:var(--t-texto)/1.5 var(--texto);
+  color:var(--preto);
+  font:450 var(--t-texto)/1.45 var(--texto);
+  font-synthesis:none;
   /* A barra de abas e fixa no rodape e cobre o fim da pagina, entao o espaco
      dela entra no padding em vez de a ultima linha ficar embaixo dela. */
-  padding:0 16px calc(var(--h-abas) + 28px + env(safe-area-inset-bottom));
+  padding:0 var(--margem) calc(var(--h-abas) + 28px + env(safe-area-inset-bottom));
   max-width:720px;
   margin:0 auto;
 }
@@ -120,443 +110,384 @@ button{
   font-family:inherit;color:inherit;
   touch-action:manipulation;-webkit-user-select:none;user-select:none;
 }
-:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
+input,select,textarea{color:inherit;border-radius:0}
+:focus-visible{outline:3px solid var(--preto);outline-offset:-6px}
+::selection{background:var(--rosa-forte);color:var(--preto)}
 
 /* O nome do app é menor que o título da tela: ele se repete em toda aba, e o
    que se procura é o que está embaixo dele. */
-h1{font-family:var(--display);font-size:var(--t-numero);line-height:1;margin:0;font-weight:700;letter-spacing:-.02em}
-/* Título de cartão, um estilo só para todos. Era etiqueta em caixa alta de
-   11 px, menor e mais apagada que o texto que ela apresentava. */
-h2,.bloco h3,.grupo h3,.cardio .lbl,.backup-aviso .lbl{
-  font-family:var(--display);font-size:var(--t-nome);line-height:1.25;font-weight:700;
-  letter-spacing:-.01em;color:var(--tinta);margin:0 0 8px;text-wrap:balance;
+h1,h2,.bloco h3,.grupo h3,.cardio .lbl,.backup-aviso .lbl{
+  font:400 var(--p-titulo)/.9 var(--pixel);margin:0 0 10px;text-wrap:balance;
 }
-h2.titulo-sessao{
-  font-size:var(--t-titulo);line-height:1.1;letter-spacing:-.02em;margin:0 0 4px;
-}
+h1{margin:0}
 .ex-nome,.item-nome,.cat-nome,.linha-nome,.camada-nome,.painel-nome{text-wrap:balance}
 p,li,.legend,.ex-obs{text-wrap:pretty}
 
-.meta{font-size:var(--t-apoio);color:var(--tinta-2)}
-.msg{font-size:var(--t-apoio);color:var(--tinta-2);margin-top:10px;min-height:18px}
+.meta,.msg,.legend{font-size:var(--t-texto);color:var(--cinza)}
+.msg{margin-top:10px;min-height:22px}
 /* Sem mensagem, sem espaço reservado. A altura mínima existe para o texto não
    empurrar o resto da tela ao aparecer, e não para deixar um vão no fim de
-   cada cartão. */
+   cada bloco. */
 .msg:empty{display:none}
-.legend{font-size:var(--t-apoio);color:var(--tinta-2);margin-top:10px;line-height:1.45}
+.legend{margin-top:12px}
 
-section{margin-bottom:16px}
-.card{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--r-cartao);padding:16px}
+section{margin-bottom:28px}
 
-/* ---- Cabeçalho ---- */
-header{
-  padding:calc(18px + env(safe-area-inset-top)) 0 16px;
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
+/* Faixa de cor que vai de borda a borda da tela. */
+.faixa-rosa,.ex.aberto,.item.aberto{
+  background:var(--rosa-claro);
+  margin-left:calc(var(--margem) * -1);margin-right:calc(var(--margem) * -1);
 }
-.marca{display:flex;align-items:center;gap:9px;min-width:0}
-/* A marca é a vaca da etapa 14 dentro de um selo em tinta: ela é creme sem
-   contorno e sumiria sobre o creme do cabeçalho. 34 px é o menor tamanho em
-   que a grade de 47 por 36 ainda se lê; a 22 px, o tamanho da marca antiga,
-   virava um borrão. As cores são pintadas aqui, e não no atributo do SVG,
-   pelo mesmo motivo dos gráficos: atributo de SVG não aceita var(). */
-.marca-selo{
-  flex:0 0 auto;display:grid;place-items:center;
-  width:34px;height:34px;border-radius:9px;background:var(--tinta);
+.faixa-rosa{padding:24px var(--margem) 18px}
+
+/* Contorno de pixel. O recorte come a borda de verdade, então a peça é pintada
+   da cor do contorno e um miolo com o mesmo canto entra por cima. */
+.backup-aviso,.bloco-aviso,.btn.danger,.picker button.proximo{
+  position:relative;isolation:isolate;clip-path:var(--canto);background:var(--contorno,var(--preto));
 }
-.marca-selo svg{display:block;width:31px;height:auto}
-.marca-selo .m-creme{fill:var(--cartao)}
-.marca-selo .m-laranja{fill:var(--laranja)}
-.marca-selo .m-rosado{fill:var(--rosado)}
-header .meta{white-space:nowrap}
+:is(.backup-aviso,.bloco-aviso,.btn.danger,.picker button.proximo)::before{
+  content:"";position:absolute;inset:4px;z-index:-1;clip-path:var(--canto);background:var(--miolo,var(--papel));
+}
+
+/* ==========================================================================
+   MANCHAS
+   Desenhadas por app.js. A cor fica aqui.
+   ========================================================================== */
+.px{display:block}
+.mancha{fill:var(--preto)}
+.mancha.vazia{fill:var(--papel)}
+.caixa{fill:var(--preto)}
+.tique{fill:var(--papel)}
+.v-branco{fill:#ffffff}
+.v-forte{fill:var(--rosa-forte)}
+.v-rosa{fill:var(--rosa)}
+
+/* ==========================================================================
+   CABEÇALHO E CAPA
+   Nas outras abas é uma linha com o nome e a data. Na aba Hoje vira a capa.
+   ========================================================================== */
+.capa{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:calc(14px + env(safe-area-inset-top)) 0 18px;
+}
+.capa .hoje{font-size:var(--t-nota);white-space:nowrap}
+.couro,.capa-hoje{display:none}
+
+.na-hoje .capa{
+  display:block;position:relative;overflow:hidden;background:var(--rosa);
+  margin:0 calc(var(--margem) * -1) 20px;
+  padding-left:var(--margem);padding-right:var(--margem);
+}
+.na-hoje .capa-hoje{display:block}
+/* A mancha sangra em cima e à direita. A sombra pinta a área segura do
+   aparelho, acima dela. */
+.na-hoje .couro{
+  display:block;position:absolute;right:0;top:env(safe-area-inset-top);
+  width:212px;height:148px;
+}
+.couro-mancha{display:block;width:212px;height:148px;fill:var(--preto);box-shadow:0 -80px 0 var(--preto)}
+.vaca{position:absolute;right:16px;top:10px;width:141px;height:108px}
+
+.capa-titulo{font-size:var(--p-capa);line-height:.75;margin:28px 0 0;white-space:nowrap}
+/* Nome comprido não cabe ao lado da vaca: começa embaixo dela. */
+.capa-titulo.longo{font-size:var(--p-tela);line-height:.9;margin-top:94px;white-space:normal;overflow-wrap:anywhere}
+.capa-foco{margin:14px 0 0;font-size:var(--t-nome);font-weight:600;line-height:1.25}
+.capa-foco:empty{display:none}
+.capa .msg{color:var(--preto)}
+
+/* ---- Seletor de treino ---- */
+/* Peças em linha, e não grade de largura fixa: dá para criar treino com nome
+   de qualquer tamanho. */
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.picker button{
+  flex:1 1 auto;min-width:62px;max-width:100%;min-height:60px;padding:0 14px 4px;
+  font:400 var(--p-tela)/1 var(--pixel);text-align:center;
+  background:var(--papel);border:0;clip-path:var(--canto);cursor:pointer;
+}
+.picker button.extenso{font:700 var(--t-nome)/1.2 var(--texto);padding:6px 14px;overflow-wrap:anywhere}
+.picker button[aria-pressed="true"]{background:var(--preto);color:var(--papel)}
+.picker button[aria-pressed="true"]:focus-visible{outline-color:var(--papel)}
+/* O próximo da sequência tem contorno. Não é mancha: ainda não foi escolhido,
+   é só o que vem depois do último concluído. */
+.sequencia{margin-top:14px;line-height:1.35}
+.sequencia-nome{font-size:var(--t-nome);font-weight:750}
+.sequencia-nome:empty{display:none}
+
+/* ---- Semana ---- */
+.semana{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;font-weight:650}
+.semana-manchas{display:flex;gap:8px}
+.semana-manchas .px{width:36px;height:28px}
+
+/* ==========================================================================
+   SESSÃO
+   ========================================================================== */
+.sessao-campos,.ex-campos,.grade2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cardio{margin-top:22px}
+.cardio .lbl{margin-bottom:8px}
+#btnConcluir{margin-top:22px}
+
+/* ==========================================================================
+   LISTA DE EXERCÍCIOS
+   Sanfona: só um exercício fica aberto por vez. Fechado é uma linha com a
+   miniatura, o nome e a prescrição, ou o que foi registrado se já foi feito.
+   Aberto é uma faixa rosa com a observação, os campos e os botões.
+
+   O cabeçalho tem dois alvos de toque separados e ambos são botão de verdade:
+   a caixa da direita, no lado do polegar, marca como feito, e o resto da linha
+   abre e fecha.
+   ========================================================================== */
+#lista{margin-top:14px}
+.ex-head{display:flex;align-items:center;margin:0 -10px 0 -8px}
+.ex-abre{
+  flex:1;min-width:0;min-height:84px;padding:4px 0;
+  display:flex;align-items:center;gap:10px;text-align:left;
+  background:transparent;border:0;cursor:pointer;
+}
+.ex-thumb{flex:0 0 auto;width:80px;height:80px;object-fit:cover}
+.ex-txt{min-width:0}
+/* Sem miniatura, o texto volta para a margem da página. */
+.ex-txt:first-child{padding-left:8px}
+.ex-nome{font-size:var(--t-nome);font-weight:750;line-height:1.18}
+.ex-presc{font-size:var(--t-nota);color:var(--cinza);margin-top:3px;line-height:1.35}
+
+.ex-check{
+  position:relative;flex:0 0 auto;width:60px;min-height:60px;padding:0;
+  display:grid;place-items:center;background:transparent;border:0;cursor:pointer;
+}
+.ex-check .px{grid-area:1/1}
+.ex-check .caixa{width:36px;height:36px}
+.ex-check .mancha{width:52px;height:44px;opacity:0;transform:scale(.5);transition:transform 160ms var(--saida)}
+.ex-check .tique{width:24px;height:20px;opacity:0}
+.ex.feito .ex-check .caixa{opacity:0}
+.ex.feito .ex-check .mancha{opacity:1;transform:none}
+.ex.feito .ex-check .tique{opacity:1}
+
+.ex.aberto{margin-top:6px;margin-bottom:6px;padding:8px 0 20px}
+.ex.aberto .ex-head{margin:0 6px 0 8px}
+.ex.aberto .ex-abre{min-height:68px}
+.ex.aberto .ex-nome{font-size:var(--t-aberto);line-height:1.12}
+.ex-corpo{padding:0 var(--margem)}
+.ex-meio{display:flex;align-items:center;gap:10px;margin:0 0 10px -10px}
+/* O fundo branco da miniatura some no rosa. */
+.ex-meio img{flex:0 0 auto;width:42%;max-width:180px;aspect-ratio:1;object-fit:cover;mix-blend-mode:multiply}
+.ex-obs{flex:1;min-width:0;line-height:1.4}
+.ex-obs:first-child{padding-left:10px}
+/* Descansar e Ficha, nessa ordem: o descanso e tocado uma vez por serie e a
+   ficha uma vez por exercicio, quando tanto. */
+.ex-acoes{display:flex;gap:10px;margin-top:16px}
+.ex-acoes .btn{flex:1 1 0;width:auto}
+.ex-acoes .btn.forte{flex-grow:1.7}
+
+/* ==========================================================================
+   CAMPOS
+   O número é a informação que se abre o app para registrar, então ele é o
+   maior texto do exercício.
+   ========================================================================== */
+.field label{display:block;font-weight:650;margin-bottom:5px}
+.field input,.field textarea,.cat-filtros :is(input,select),.camada-filtros :is(input,select),#txtExport,#txtImport{
+  width:100%;min-height:54px;padding:6px 14px;
+  font:600 var(--t-nome)/1.3 var(--texto);
+  background:var(--rosa-claro);border:0;clip-path:var(--canto);
+}
+:is(.ex,.item).aberto .field :is(input,textarea){background:var(--papel)}
+::placeholder{color:var(--cinza);opacity:1;font-weight:450}
+.field .last{font-size:var(--t-nota);color:var(--cinza);margin-top:5px;min-height:20px}
+
+/* Carga, repetições e peso corporal em pixel, de largura fixa por dígito. O
+   placeholder de repetições é a prescrição inteira, do tipo "10 por perna", e
+   em pixel não caberia. */
+.ex-campos .field input{min-height:72px;font:400 var(--p-tela)/1 var(--pixel);padding-top:2px}
+.ex-campos .field input::placeholder{font:450 var(--t-texto)/1.3 var(--texto)}
+.sessao-campos .field input{font-variant-numeric:tabular-nums}
+
+.field textarea{min-height:88px;font-size:var(--t-texto);font-weight:450;line-height:1.45;padding:12px 14px;resize:vertical;display:block}
+/* A caixa cresce com o texto, em vez de cortar a última linha. */
+@supports (field-sizing:content){.field textarea{field-sizing:content;resize:none}}
+
+/* ==========================================================================
+   BOTÕES
+   Comum em rosa claro, principal em rosa forte. Preto só o que marca a sessão
+   como concluída. Dentro de uma faixa rosa o comum fica branco.
+   ========================================================================== */
+.btn,.camada-fechar,.cron-btn,.cat-ficha{
+  min-height:54px;padding:6px 16px;border:0;clip-path:var(--canto);
+  font:700 var(--t-nome)/1.2 var(--texto);text-align:center;
+  background:var(--rosa-claro);cursor:pointer;
+}
+.btn{width:100%}
+:is(.ex,.item).aberto .btn{background:var(--papel)}
+.btn.forte,.ex.aberto .btn.forte{background:var(--rosa-forte)}
+.btn.primary{min-height:68px;padding-bottom:10px;background:var(--preto);color:var(--papel);font:400 var(--p-titulo)/1 var(--pixel)}
+.btn.primary:focus-visible{outline-color:var(--papel)}
+.btn.danger,.item.aberto .btn.danger{background:var(--perigo);color:var(--perigo)}
+.item.aberto .btn.danger{--miolo:var(--rosa-claro)}
+.btn.curto{width:auto;padding:0 20px}
+.btn:disabled{opacity:.45}
+.btn-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn-row .btn{font-size:var(--t-texto);padding:6px 10px}
+/* Botões empilhados, para rótulo que não cabe em meia largura de tela. */
+.btn-col{display:grid;gap:10px}
 
 /* ==========================================================================
    ABAS E PAINÉIS
-   Etapa 11. O app deixou de ser uma rolagem só. São cinco painéis no mesmo
-   documento, um por aba, e a barra que troca entre eles fica fixa no rodapé,
-   ao alcance do polegar, que é como o app é usado dentro da academia.
+   São cinco painéis no mesmo documento, um por aba, e a barra que troca entre
+   eles fica fixa no rodapé, ao alcance do polegar.
 
    O empilhamento tem três andares e a barra é o mais baixo: abas em 40,
-   camadas de 50 a 70, cronômetro em 80. Uma camada é modal e cobre a barra,
-   porque trocar de aba com a ficha aberta não quer dizer nada. O cronômetro
-   não é modal e assenta em cima da barra.
+   camadas de 50 a 70, cronômetro em 80. Uma camada é modal e cobre a barra. O
+   cronômetro não é modal e assenta em cima dela.
 
-   A barra é preta com o rótulo em laranja, por decisão do usuário na etapa 12.
-   Antes era creme com o rótulo em tinta. O preto continua sendo superfície, o
-   mesmo do cartão do treino do dia e do topo das camadas, e é o que separa a
-   barra do papel da página sem precisar de borda.
-
-   Consequência que precisa ficar dita: aqui o laranja não quer dizer "está
-   marcado", é a cor do texto da barra. Quem marca a aba aberta é o risco em
-   cima mais o laranja cheio, contra o apagado das outras. O risco é estreito
-   de propósito, porque cinco pastilhas laranja no rodapé fariam a cor virar
-   decoração.
-
-   Sem ícone. O sistema visual da etapa 6 é tipográfico, e cinco desenhos
-   novos seriam um vocabulário inteiro para poupar duas palavras.
+   A aba aberta é rosa e não preta: estar numa aba não é ter marcado nada.
    ========================================================================== */
 .abas{
   position:fixed;left:0;right:0;bottom:0;z-index:40;
   margin:0 auto;max-width:720px;
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-  background:var(--tinta);border-top:1px solid rgba(242,236,223,.14);
-  padding-bottom:env(safe-area-inset-bottom);
+  height:calc(var(--h-abas) + env(safe-area-inset-bottom));
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+  background:var(--papel);box-shadow:0 -4px 0 var(--rosa-claro);
 }
 .aba{
-  position:relative;min-height:var(--h-abas);padding:0 2px;
-  background:transparent;border:0;cursor:pointer;color:var(--laranja-fraco);
-  font-family:var(--display);font-size:var(--t-nota);font-weight:700;letter-spacing:-.01em;
+  padding:0 2px;background:transparent;border:0;cursor:pointer;clip-path:var(--canto);
+  color:var(--cinza);font-size:var(--t-nota);font-weight:600;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.aba[aria-current="page"]{color:var(--laranja)}
-.aba[aria-current="page"]::before{
-  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
-  width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--laranja);
-}
+.aba[aria-current="page"]{background:var(--rosa);color:var(--preto);font-weight:750}
 
-/* Espaçamento entre os blocos do painel da aba Treinos, que não usa section.
-   O resto dos painéis é feito de section, que já tem margem. */
-#editorCorpo > * + *{margin-top:12px}
+#editorCorpo > * + *{margin-top:22px}
+#editorCorpo > .btn{margin-top:14px}
 
 /* Cabeçalho da aba Treinos: o título da tela, a contagem e o Voltar, que
-   aparece só na edição de um treino. É o que sobrou do topo preto da camada,
-   agora sobre o papel, porque dentro de uma aba não existe o que fechar. */
-.painel-topo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+   aparece só na edição de um treino. */
+.painel-topo{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .painel-titulo{flex:1;min-width:0}
-.painel-nome{
-  font-family:var(--display);font-size:var(--t-titulo);font-weight:700;
-  letter-spacing:-.02em;line-height:1.15;
-}
-.painel-topo .btn{flex:0 0 auto;font-size:var(--t-texto)}
+.painel-nome{font:400 var(--p-tela)/.9 var(--pixel);overflow-wrap:anywhere}
+.painel-titulo .meta{margin-top:6px}
+.painel-topo .btn{flex:0 0 auto}
 
 /* Busca e filtros da aba Catálogo. Grudam no topo durante a rolagem: são 124
    linhas e voltar ao começo para trocar um filtro é rolagem jogada fora. */
 .cat-filtros{
-  position:sticky;top:0;z-index:5;
-  background:var(--papel);padding:6px 0 10px;margin-bottom:10px;
-  border-bottom:1px solid var(--linha);display:grid;gap:8px;
+  position:sticky;top:0;z-index:5;background:var(--papel);
+  margin:0 calc(var(--margem) * -1) 12px;padding:8px var(--margem) 12px;
+  display:grid;gap:10px;
 }
-.cat-filtros input,.cat-filtros select{
-  width:100%;text-overflow:ellipsis;min-height:var(--tap);font-family:var(--texto);font-size:var(--t-nome);padding:6px 12px;
-  background:var(--cartao);color:var(--tinta);
-  border:1px solid var(--linha);border-radius:var(--r-campo);
-}
-#catContagem{margin-bottom:10px}
-
-/* ==========================================================================
-   CARTÃO DO TREINO DO DIA
-   O único bloco preto da tela. É o que a etapa 6 usa para tirar o calendário,
-   os dados e o estado do app da disputa por atenção: eles continuam na mesma
-   rolagem, mas em creme sobre creme, e este aqui não.
-   ========================================================================== */
-.destaque{background:var(--tinta);color:var(--sobre-tinta);border-radius:var(--r-cartao);padding:16px}
-.destaque h2{color:var(--sobre-tinta);margin-bottom:12px}
-.destaque .meta,.destaque .msg{color:rgba(242,236,223,.7)}
-
-/* ---- Seletor de treino ---- */
-/* Pílulas em linha, e não grade de largura fixa: a etapa 5 deixa criar treino
-   com nome de qualquer tamanho. */
-.picker{display:flex;flex-wrap:wrap;gap:8px}
-.picker button{
-  flex:1 1 auto;min-width:62px;min-height:var(--tap);padding:0 16px;
-  font-family:var(--display);font-size:var(--t-campo);font-weight:700;
-  background:transparent;color:var(--sobre-tinta);
-  border:1px solid rgba(242,236,223,.3);border-radius:var(--r-pilula);
-  cursor:pointer;
-}
-.picker button[aria-pressed="true"]{
-  background:var(--laranja);color:var(--sobre-laranja);border-color:var(--laranja);
-}
-
-/* O próximo da sequência tem o contorno cheio. Não é laranja: ainda não foi
-   escolhido, é só o que vem depois do último concluído. */
-.picker button.proximo{border-color:var(--sobre-tinta)}
-.sequencia{margin-top:14px}
-.sequencia-nome{font-family:var(--display);font-size:var(--t-nome);font-weight:700;letter-spacing:-.01em}
-
-/* ---- Barra de progresso semanal ---- */
-.weekbar{display:flex;align-items:center;gap:12px;margin-top:14px}
-.weekbar .track{flex:1;height:6px;background:rgba(242,236,223,.22);border-radius:var(--r-pilula);overflow:hidden}
-.weekbar .fill{height:100%;background:var(--laranja);width:0;border-radius:var(--r-pilula)}
-.weekbar .meta{font-family:var(--display);font-weight:700;font-size:var(--t-apoio);white-space:nowrap}
-
-/* ==========================================================================
-   TOPO DA SESSÃO
-   ========================================================================== */
-.sessao-campos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
-/* Espaçamento entre o cartão do topo, a lista, o cardio e o botão de concluir.
-   Fica aqui e não em style inline em cada um deles. */
-#sessao > * + *{margin-top:12px}
-
-/* ==========================================================================
-   LISTA DE EXERCÍCIOS
-   Sanfona: só um exercício fica aberto por vez. Fechado é uma linha de 48 px
-   com nome, prescrição e se já foi feito; aberto revela observação, campos e
-   o botão Ficha. Antes todos ficavam abertos, e uma sessão de sete exercícios
-   dava quatro telas de rolagem só para chegar em quem digita dois números.
-
-   O cabeçalho tem dois alvos de toque separados e ambos são botão de verdade:
-   o quadrado marca como feito, o resto da linha abre e fecha. Antes a área do
-   nome marcava como feito, que é o motivo de o comportamento ter mudado.
-   ========================================================================== */
-.ex{
-  background:var(--cartao);border:1px solid var(--linha);
-  border-radius:var(--r-linha);margin-bottom:8px;overflow:hidden;
-}
-.ex:last-child{margin-bottom:0}
-.ex.aberto{border-color:var(--tinta)}
-/* Feito recua: fundo rebaixado e nome atenuado. É o estado que informa sem
-   precisar de mais uma cor. */
-.ex.feito{background:var(--rebaixo)}
-.ex.feito .ex-nome{color:var(--tinta-2)}
-
-.ex-head{display:flex;align-items:stretch}
-.ex-check{
-  flex:0 0 auto;width:var(--tap);min-height:var(--tap);padding:0;
-  display:flex;align-items:center;justify-content:center;
-  background:transparent;border:0;cursor:pointer;
-}
-/* Borda escura e não fio de cabelo: é o alvo de toque mais usado da sessão e
-   precisa se ler como caixa vazia, não como decoração. */
-.ex-check span{
-  position:relative;display:block;width:26px;height:26px;border-radius:8px;
-  background:var(--papel);border:2px solid rgba(23,22,26,.55);
-  transition:background-color 120ms ease,border-color 120ms ease,transform 120ms var(--saida);
-}
-.ex-check span::after{
-  content:"";position:absolute;left:8px;top:4px;width:6px;height:12px;
-  border:solid var(--sobre-laranja);border-width:0 2.5px 2.5px 0;
-  transform:rotate(45deg) scale(.6);opacity:0;
-  transition:opacity 120ms ease,transform 160ms var(--saida);
-}
-.ex.feito .ex-check span{background:var(--laranja);border-color:var(--laranja)}
-.ex.feito .ex-check span::after{opacity:1;transform:rotate(45deg)}
-
-.ex-abre{
-  flex:1;min-width:0;text-align:left;min-height:var(--tap);
-  padding:9px 14px 9px 2px;background:transparent;border:0;cursor:pointer;
-}
-.ex-nome{font-family:var(--display);font-size:var(--t-nome);font-weight:700;line-height:1.2;letter-spacing:-.01em}
-.ex-presc{font-size:var(--t-apoio);color:var(--tinta-2);margin-top:3px}
-
-.ex-corpo{padding:2px 14px 14px 14px}
-.ex-obs{font-size:var(--t-apoio);color:var(--tinta-2);margin-bottom:12px}
-.ex-campos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-/* Descansar e Ficha, nessa ordem: o descanso e tocado uma vez por serie e a
-   ficha uma vez por exercicio, quando tanto. Quebram em duas linhas quando os
-   dois rotulos nao cabem na largura da tela, em vez de encolher a pilula
-   abaixo do alvo de toque. */
-.ex-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-
-/* ==========================================================================
-   CAMPOS
-   O número é a informação que se abre o app para registrar, então ele é o
-   maior texto do cartão. O rótulo é pequeno e apagado.
-   ========================================================================== */
-.field label{
-  display:block;font-family:var(--display);font-size:var(--t-apoio);font-weight:600;
-  color:var(--tinta-2);margin-bottom:4px;
-}
-.field input,.field textarea{
-  width:100%;min-height:var(--tap);
-  font-family:var(--display);font-size:var(--t-campo);font-weight:600;
-  padding:6px 12px;
-  background:var(--papel);color:var(--tinta);
-  border:1px solid var(--linha);border-radius:var(--r-campo);
-}
-.field input:focus,.field textarea:focus{border-color:var(--laranja)}
-/* O placeholder de repetições é a prescrição inteira, do tipo "10 por perna".
-   Em 20 px seminegrito não caberia. */
-.field input::placeholder{font-family:var(--texto);font-size:var(--t-texto);font-weight:400;color:var(--tinta-2)}
-.field .last{font-size:var(--t-nota);color:var(--tinta-2);margin-top:5px;min-height:15px}
-
-/* Carga, repetições e peso corporal são grandes e de largura fixa por dígito,
-   para a coluna de números não dançar entre um item e outro. A data fica de
-   fora: em 20 px "05/09/2026" mais o ícone do seletor nativo não cabem em meia
-   largura de tela de 360 px, e data não é número que se compare de relance. */
-.ex-campos .field input,.sessao-campos .field input[type="text"]{
-  font-size:var(--t-numero);font-weight:700;font-variant-numeric:tabular-nums;
-}
-.sessao-campos .field input[type="date"]{font-size:var(--t-nome);font-variant-numeric:tabular-nums}
-
-/* ---- Cardio ---- */
-.cardio{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--r-cartao);padding:14px;font-size:var(--t-texto)}
-.cardio .lbl{margin-bottom:4px}
-
-/* ==========================================================================
-   BOTÕES
-   Pílula. O primário é laranja com texto tinta, ver o comentário do token.
-   ========================================================================== */
-.btn{
-  width:100%;min-height:var(--tap);padding:0 18px;
-  font-family:var(--display);font-size:var(--t-nome);font-weight:700;letter-spacing:-.01em;
-  border-radius:var(--r-pilula);
-  background:var(--cartao);color:var(--tinta);border:1px solid var(--linha);
-  cursor:pointer;
-}
-.btn.primary{background:var(--laranja);color:var(--sobre-laranja);border-color:var(--laranja);font-size:var(--t-campo)}
-/* A ação principal de um aviso. Tinta e não laranja: exportar ou concluir uma
-   sessão antiga não é marcar nada na tela. */
-.btn.forte{background:var(--tinta);color:var(--sobre-tinta);border-color:var(--tinta)}
-.btn.danger{background:transparent;color:var(--perigo);border-color:var(--perigo-linha)}
-/* Largura pelo conteúdo, para o botão não ocupar a linha inteira. */
-.btn.curto{width:auto;padding:0 20px}
-.btn:disabled{opacity:.45}
-.btn-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.btn-row .btn{font-size:var(--t-texto);padding:0 10px}
-/* Botões empilhados, para rótulo que não cabe em meia largura de tela. */
-.btn-col{display:grid;gap:8px}
+:is(.cat-filtros,.camada-filtros) :is(input,select){text-overflow:ellipsis;font-size:var(--t-texto);font-weight:500}
+#catContagem,#seletorContagem{margin-bottom:8px}
 
 /* ==========================================================================
    CALENDÁRIO
-   Um mês por vez desde a etapa 12. Célula com sessão em laranja, mesmo
-   significado do resto da tela. Hoje é anel de tinta, e não de laranja, para
-   continuar visível dentro de uma célula que já esteja preenchida. Dia de
-   outro mês é a célula sem fundo e sem número, que é o que dá ao mês a sua
-   forma.
+   Um mês por vez. O couro é um desenho só atrás da tabela, com as manchas dos
+   dias treinados, e por isso a altura das linhas é fixa: o desenho se estica
+   por cima delas. Dia de outro mês fica vazio, que é o que dá ao mês a forma.
    ========================================================================== */
-/* O título do mês e os dois botões na mesma linha. O h2 perde só a margem de
-   baixo, que passa a ser a da linha. */
-.cal-topo{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.cal-topo h2{flex:1;min-width:0;margin:0}
+.cal-topo{display:flex;align-items:center;margin:0 -12px 8px 0}
+.cal-topo h2{flex:1;min-width:0;margin:0;font-size:var(--p-tela)}
 .cal-nav{
   flex:0 0 auto;width:var(--tap);height:var(--tap);padding:0;
-  display:flex;align-items:center;justify-content:center;
-  background:transparent;color:var(--tinta);
-  border:1px solid var(--linha);border-radius:var(--r-pilula);
-  cursor:pointer;
+  display:grid;place-items:center;background:transparent;border:0;clip-path:var(--canto);cursor:pointer;
 }
-.cal-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.cal-nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:square}
 .cal-nav:disabled{opacity:.3;cursor:default}
-.cal{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
-.cal th{
-  font-family:var(--display);font-size:var(--t-nota);font-weight:600;
-  color:var(--tinta-2);padding-bottom:2px;
-}
-.cal td{padding:0}
-.cell{
-  height:40px;border-radius:11px;background:var(--rebaixo);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;
-}
-.cell .d{font-family:var(--display);font-size:var(--t-nota);font-weight:600;color:var(--tinta-2)}
-.cell .w{font-family:var(--display);font-size:var(--t-texto);font-weight:700}
-.cell.has{background:var(--laranja)}
-.cell.has .d{color:var(--sobre-laranja)}
-.cell.has .w{color:var(--sobre-laranja)}
-.cell.today{box-shadow:inset 0 0 0 2px var(--tinta)}
-/* Dia que ainda não chegou é só contorno. Apagar o número o deixava ilegível. */
-.cell.future{background:transparent;box-shadow:inset 0 0 0 1px var(--linha)}
-.cell.fora{background:transparent}
+.couro-mes{position:relative;margin:0 -10px}
+.couro-mes .px{position:absolute;left:0;top:30px;width:100%;height:calc(100% - 30px)}
+.cal{position:relative;width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{height:30px;padding:0;font-size:var(--t-nota);font-weight:600;color:var(--cinza)}
+.cal td{height:58px;padding:0}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cell .d{font-size:var(--t-texto);font-weight:600}
+.cell .w{font:400 var(--p-titulo)/.8 var(--pixel);margin-top:3px}
+.cell .w:empty{display:none}
+.cell.has{color:var(--papel)}
+.cell.has .d{font-size:var(--t-nota)}
+.cell.extenso .w{max-width:100%;padding:0 2px;font:600 var(--t-nota)/1.1 var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.future{color:var(--cinza)}
+/* Hoje é rosa. Num dia já treinado, só o número fica rosa sobre a mancha. */
+.cell.today:not(.has){width:44px;height:44px;margin:auto;background:var(--rosa);clip-path:var(--canto)}
+.cell.today .d{font-weight:750}
+.cell.today.has .d{background:var(--rosa);color:var(--preto);padding:1px 5px}
 
-/* Lista das sessões registradas, embaixo do calendário. A letra no quadrado é
-   a mesma informação da célula do calendário, e por isso é laranja pelo mesmo
-   motivo: sessão concluída está marcada. Sessão em andamento fica no rebaixo.
-   ========================================================================== */
-.sess{display:flex;align-items:center;gap:12px;padding:9px 0}
-.sess + .sess{border-top:1px solid var(--linha)}
-.sess-letra{
-  flex:0 0 auto;width:32px;height:32px;border-radius:10px;
-  background:var(--rebaixo);color:var(--tinta-2);
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--display);font-size:var(--t-texto);font-weight:700;
-}
-.sess-letra.feita{background:var(--laranja);color:var(--sobre-laranja)}
+/* Lista das sessões registradas. A letra na mancha é a mesma informação do
+   calendário. Sessão em andamento fica com a mancha branca, por pintar. */
+.sess{display:flex;align-items:center;gap:12px;min-height:66px;padding:6px 0}
+.sess-letra{position:relative;flex:0 0 auto;width:52px;height:44px;display:grid;place-items:center}
+.sess-letra .px{position:absolute;inset:0;width:100%;height:100%;fill:var(--papel)}
+.sess-letra span{position:relative;max-width:46px;font:400 var(--p-titulo)/1 var(--pixel)}
+.sess-letra.extenso span{font:600 var(--t-nota)/1.1 var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess-letra.feita{color:var(--papel)}
+.sess-letra.feita .px{fill:var(--preto)}
 .sess-txt{flex:1;min-width:0}
-.sess-data{font-family:var(--display);font-weight:700;font-size:var(--t-texto);letter-spacing:-.01em}
-.sess-sub{font-size:var(--t-apoio);color:var(--tinta-2);margin-top:1px}
-.sess-num{
-  flex:0 0 auto;font-family:var(--display);font-weight:700;font-size:var(--t-texto);
-  font-variant-numeric:tabular-nums;color:var(--tinta-2);
-}
+.sess-data{font-weight:750;font-size:var(--t-nome);line-height:1.25}
+.sess-sub{font-size:var(--t-nota);color:var(--cinza)}
+.sess-num{flex:0 0 auto;font:400 var(--p-titulo)/1 var(--pixel)}
 
 /* ==========================================================================
    PAINEL DE DADOS
    ========================================================================== */
 /* Apagar fica depois de tudo e separado por um fio, longe de exportar. */
-.zona-perigo{margin-top:16px;padding-top:16px;border-top:1px solid var(--linha)}
-textarea{
-  width:100%;min-height:120px;font:var(--t-apoio)/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;
-  background:var(--papel);color:var(--tinta);
-  border:1px solid var(--linha);border-radius:var(--r-campo);padding:10px;resize:vertical;
+.zona-perigo{margin-top:20px;padding-top:20px;border-top:2px solid var(--linha)}
+#txtExport,#txtImport{
+  display:block;min-height:120px;padding:12px;resize:vertical;
+  font:var(--t-nota)/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 
 /* ==========================================================================
    CAMADAS SOBREPOSTAS
-   Casca comum da ficha de execução, do editor de treinos e do seletor de
-   exercício. Camada sobre a tela inteira. No celular ocupa tudo; acima de
-   720 px fica centralizada com margem. O topo é fixo para o botão Fechar
-   continuar ao alcance do polegar durante a rolagem, e é preto para o botão
-   se destacar sem precisar de cor.
+   Casca comum da ficha de execução e do seletor de exercício. No celular ocupa
+   a tela toda; acima de 720 px fica centralizada. O topo é fixo para o botão
+   Fechar continuar ao alcance durante a rolagem.
 
    O z-index vai por id, e não na classe, porque uma camada abre sobre a
    outra: a ficha sai de dentro do seletor. A ordem aqui é a mesma que app.js
    percorre para decidir qual camada o Escape fecha. Acima delas fica só o
    cronômetro, em 80; abaixo, a barra de abas, em 40, que a camada cobre.
-
-   O editor de treinos era a terceira camada e deixou de ser na etapa 11:
-   virou a aba Treinos, que não tem o que fechar.
    ========================================================================== */
 .camada{position:fixed;inset:0;display:flex;justify-content:center}
 #seletor{z-index:60}
 #ficha{z-index:70}
-.camada-fundo{position:absolute;inset:0;background:rgba(23,22,26,.5)}
+.camada-fundo{position:absolute;inset:0;background:rgba(21,18,23,.5)}
 .camada-painel{
-  position:relative;background:var(--papel);color:var(--tinta);
+  position:relative;background:var(--papel);
   width:100%;max-width:720px;max-height:100%;
   display:flex;flex-direction:column;
 }
 .camada-topo{
-  display:flex;align-items:center;gap:10px;
-  padding:calc(12px + env(safe-area-inset-top)) 14px 12px;
-  background:var(--tinta);color:var(--sobre-tinta);
+  display:flex;align-items:flex-start;gap:12px;background:var(--rosa);
+  padding:calc(14px + env(safe-area-inset-top)) var(--margem) 14px;
 }
-.camada-titulo{flex:1;min-width:0}
-.camada-nome{font-family:var(--display);font-size:var(--t-campo);font-weight:700;letter-spacing:-.01em}
-.camada-topo .meta{color:rgba(242,236,223,.68)}
-.camada-fechar{
-  flex:0 0 auto;min-height:var(--tap);padding:0 16px;
-  background:transparent;color:var(--sobre-tinta);
-  border:1px solid rgba(242,236,223,.3);border-radius:var(--r-pilula);
-  font-family:var(--display);font-size:var(--t-texto);font-weight:700;cursor:pointer;
-}
+.camada-titulo{flex:1;min-width:0;align-self:center}
+.camada-nome{font:400 var(--p-titulo)/.85 var(--pixel)}
+.camada-topo .meta{color:var(--preto);margin-top:6px}
+.camada-topo .meta:empty{display:none}
+.camada-fechar{flex:0 0 auto;background:var(--papel)}
 .camada-corpo{
   flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   /* Chegar ao fim da ficha não pode puxar a página de trás. */
   overscroll-behavior:contain;
-  scrollbar-width:thin;scrollbar-color:rgba(23,22,26,.3) transparent;
-  padding:14px 14px calc(24px + env(safe-area-inset-bottom));
+  scrollbar-width:thin;scrollbar-color:var(--rosa-forte) transparent;
+  padding:14px var(--margem) calc(28px + env(safe-area-inset-bottom));
 }
-.camada-corpo > * + *{margin-top:12px}
+#fichaCorpo > * + *{margin-top:28px}
 
 /* Faixa de filtros do seletor, entre o topo fixo e o corpo rolável. */
-.camada-filtros{
-  padding:12px 14px;background:var(--cartao);
-  border-bottom:1px solid var(--linha);display:grid;gap:8px;
-}
-.camada-filtros input,.camada-filtros select{
-  width:100%;text-overflow:ellipsis;min-height:var(--tap);font-family:var(--texto);font-size:var(--t-nome);padding:6px 12px;
-  background:var(--papel);color:var(--tinta);
-  border:1px solid var(--linha);border-radius:var(--r-campo);
-}
+.camada-filtros{padding:12px var(--margem) 4px;display:grid;gap:10px}
 
 /* ---- Blocos de conteúdo, usados pela ficha e pelo editor ---- */
-.bloco{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--r-cartao);padding:14px}
-.bloco p{margin:0;font-size:var(--t-texto)}
-.bloco ol,.bloco ul{margin:0;padding-left:20px;font-size:var(--t-texto)}
-.bloco li + li{margin-top:7px}
-.bloco .par{display:flex;justify-content:space-between;gap:10px;font-size:var(--t-texto)}
-.bloco .par + .par{margin-top:5px}
-.bloco .par + p{margin-top:8px}
-.bloco .par span:first-child{font-family:var(--display);font-weight:600}
-.bloco .par span:last-child{color:var(--tinta-2);text-align:right}
-.bloco .field + .field{margin-top:10px}
+.bloco p{margin:0}
+.bloco ol,.bloco ul{margin:0;padding-left:22px}
+.bloco li{padding-left:4px}
+.bloco li + li{margin-top:8px}
+.bloco li::marker{font-weight:700}
+.bloco .par{display:flex;justify-content:space-between;gap:12px}
+.bloco .par + .par{margin-top:6px}
+.bloco .par + p{margin-top:10px}
+.bloco .par span:first-child{font-weight:650}
+.bloco .par span:last-child{color:var(--cinza);text-align:right}
+.bloco .field + .field{margin-top:12px}
 
-/* Grupo é título mais lista direto sobre o papel. A lista já é feita de
-   cartões, e outra caixa em volta só estreitava os campos. */
-.grupo h3{margin-top:20px}
-
-/* Aviso e nota usam a cor de alerta porque avisam que o conteúdo do dataset
-   não corresponde ao que deve ser executado. */
-.bloco-aviso{border-color:var(--perigo-linha);background:#f7e8e2}
+/* Aviso de que o texto do dataset pode não corresponder ao que deve ser
+   executado. */
+.bloco-aviso{--contorno:var(--perigo);padding:20px 18px}
 .bloco-aviso h3{color:var(--perigo)}
 
 /* ==========================================================================
@@ -565,11 +496,7 @@ textarea{
 /* O palco é quadrado e branco, como a miniatura, e guarda o lugar enquanto a
    animação carrega. Miniatura e canvas ocupam o mesmo espaço, um sobre o
    outro. */
-.palco{
-  position:relative;width:100%;max-width:380px;aspect-ratio:1/1;margin:0 auto;
-  background:#ffffff;border:1px solid var(--linha);border-radius:var(--r-cartao);
-  overflow:hidden;
-}
+.palco{position:relative;width:100%;max-width:380px;aspect-ratio:1/1;margin:0 auto;background:#ffffff;overflow:hidden}
 .palco img,.palco canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* Na horizontal o dedo gira o boneco, na vertical continua rolando a ficha. O
    fundo branco esconde a miniatura quando o canvas aparece. */
@@ -579,244 +506,171 @@ textarea{
 }
 .palco canvas.pronto{opacity:1}
 .palco canvas:active{cursor:grabbing}
-/* O contorno de foco vai para dentro, senão o palco o corta. */
-.palco canvas:focus-visible{outline-offset:-4px;border-radius:var(--r-cartao)}
 
 /* Controles da animação. O vermelho dos músculos e dos erros fica dentro do
-   canvas; aqui a opção escolhida é laranja, que quer dizer "está marcado". */
-.anim-controles{max-width:380px;margin:10px auto 0;display:grid;gap:8px}
-.anim-rotulo{font-family:var(--display);font-size:var(--t-apoio);font-weight:600;color:var(--tinta-2);margin-top:4px}
-.anim-formas{display:flex;flex-wrap:wrap;gap:8px}
-.anim-formas .btn{flex:1 1 auto;width:auto;font-size:var(--t-texto);line-height:1.2;padding:6px 14px}
-.anim-controles .btn[aria-pressed="true"]{
-  background:var(--laranja);color:var(--sobre-laranja);border-color:var(--laranja);
-}
-.ficha-legenda{font-size:var(--t-nota);color:var(--tinta-2);margin-top:6px;text-align:center}
+   canvas; aqui a opção escolhida é preta, que quer dizer "está marcado". */
+.anim-controles{max-width:380px;margin:10px auto 0;display:grid;gap:10px}
+.anim-rotulo{font-weight:650;margin-top:6px}
+.anim-formas{display:flex;flex-wrap:wrap;gap:10px}
+.anim-formas .btn{flex:1 1 auto;width:auto;font-size:var(--t-texto);padding:6px 14px}
+.anim-controles .btn[aria-pressed="true"]{background:var(--preto);color:var(--papel)}
+.anim-controles .btn[aria-pressed="true"]:focus-visible{outline-color:var(--papel)}
+.ficha-legenda{font-size:var(--t-nota);color:var(--cinza);margin-top:8px;text-align:center}
 
 /* Créditos, na aba App. Cada licença é um alvo de toque inteiro. */
-.creditos{list-style:none;margin:8px 0 0;padding:0}
+.creditos{list-style:none;margin:10px 0 0;padding:0}
 .creditos a{
-  display:flex;flex-direction:column;justify-content:center;min-height:var(--tap);
-  padding:6px 0;border-top:1px solid var(--linha);
-  color:var(--tinta);text-decoration:none;font-size:var(--t-texto);
+  display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:6px 0;
+  color:inherit;font-weight:700;text-decoration:none;
 }
-.creditos span{font-size:var(--t-apoio);color:var(--tinta-2)}
+.creditos span{font-size:var(--t-nota);font-weight:450;color:var(--cinza)}
 
 /* ==========================================================================
    EDITOR DE TREINOS
    ========================================================================== */
 /* Linha da lista de treinos, na primeira tela do editor. */
 .linha{
-  display:block;width:100%;text-align:left;min-height:var(--tap);padding:12px 14px;
-  background:var(--cartao);color:var(--tinta);
-  border:1px solid var(--linha);border-radius:var(--r-linha);cursor:pointer;
+  display:block;width:100%;text-align:left;padding:16px 18px;
+  background:var(--rosa-claro);border:0;clip-path:var(--canto);cursor:pointer;
 }
-.linha + .linha{margin-top:8px}
-.linha-nome{font-family:var(--display);font-weight:700;font-size:var(--t-nome);letter-spacing:-.01em}
-.linha-sub{font-size:var(--t-apoio);color:var(--tinta-2);margin-top:2px}
+.linha + .linha{margin-top:10px}
+.linha-nome{font:400 var(--p-titulo)/.9 var(--pixel);overflow-wrap:anywhere}
+.linha-sub{font-size:var(--t-texto);line-height:1.35;color:var(--cinza);margin-top:6px}
 
 /* Item do treino. Fechado mostra só ordem, nome e prescrição; aberto revela
    os campos e os botões. Só um item fica aberto por vez, senão a tela cresce
    demais para achar qualquer coisa no celular. */
-.item{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--r-linha);overflow:hidden}
-.item + .item{margin-top:8px}
-.item.aberto{border-color:var(--tinta)}
 .item-cab{
-  display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
-  min-height:var(--tap);padding:11px 14px;background:transparent;
-  border:0;cursor:pointer;
+  display:flex;gap:12px;align-items:center;width:100%;text-align:left;
+  min-height:64px;padding:8px 0;background:transparent;border:0;cursor:pointer;
 }
-.item-ordem{
-  flex:0 0 auto;width:26px;height:26px;border-radius:8px;
-  background:var(--rebaixo);
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--display);font-size:var(--t-nota);font-weight:700;color:var(--tinta-2);margin-top:1px;
-}
+.item-ordem{flex:0 0 auto;width:26px;font:400 var(--p-titulo)/1 var(--pixel)}
 .item-txt{min-width:0}
-.item-nome{font-family:var(--display);font-weight:700;font-size:var(--t-texto);letter-spacing:-.01em}
-.item-presc{font-size:var(--t-apoio);color:var(--tinta-2);margin-top:2px}
-.item-det{padding:0 14px 14px}
-.item-det .field{margin-top:10px}
-.item-det .btn-row{margin-top:8px}
-.item-det > .btn{margin-top:8px}
-
-.grade2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.field textarea{min-height:72px;font-family:var(--texto);font-size:var(--t-texto);font-weight:400;line-height:1.45;padding:10px 12px}
-/* A caixa cresce com o texto, em vez de cortar a última linha. */
-@supports (field-sizing:content){.field textarea{field-sizing:content;resize:none}}
+.item-nome{font-weight:750;font-size:var(--t-nome);line-height:1.18}
+.item-presc{font-size:var(--t-nota);color:var(--cinza);margin-top:2px}
+.item.aberto{margin-top:6px;margin-bottom:6px;padding:6px var(--margem) 20px}
+.item-det .field{margin-top:12px}
+.item-det .btn-row{margin-top:10px}
+.item-det .field + .btn-row{margin-top:18px}
+.item-det > .btn{margin-top:10px}
 
 /* ==========================================================================
-   SELETOR DE EXERCÍCIO DO CATÁLOGO
+   CATÁLOGO
+   A mesma linha na aba e no seletor. No seletor a área maior escolhe o
+   exercício e o botão da direita abre a ficha antes de escolher.
    ========================================================================== */
-/* Mesma divisão de alvos de toque da lista da sessão: a área maior escolhe o
-   exercício, o botão da direita abre a ficha antes de escolher. */
-.cat-linha{display:flex;align-items:stretch;background:var(--cartao);border:1px solid var(--linha);border-radius:var(--r-linha);overflow:hidden}
-.cat-linha + .cat-linha{margin-top:8px}
+.cat-linha{display:flex;align-items:center;gap:8px;margin-left:-8px}
 .cat-escolher{
-  flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;
-  min-height:var(--tap);padding:9px 10px;background:transparent;
-  border:0;cursor:pointer;
+  flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;
+  min-height:80px;padding:4px 0;background:transparent;border:0;cursor:pointer;
 }
 .cat-escolher:disabled{opacity:.45;cursor:default}
-/* Fundo branco fixo: a miniatura tem fundo branco e não tem transparência. Fora do cache e sem internet a imagem some e sobra o
-   quadrado, que é melhor do que ícone de arquivo quebrado. */
-.cat-thumb{
-  flex:0 0 auto;width:46px;height:46px;border-radius:8px;
-  background:#ffffff;border:1px solid var(--linha);overflow:hidden;
-}
+/* Fora do cache e sem internet a imagem some e sobra o espaço dela. */
+.cat-thumb{flex:0 0 auto;width:72px;height:72px}
 .cat-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .cat-txt{min-width:0}
-.cat-nome{font-family:var(--display);font-weight:700;font-size:var(--t-texto);letter-spacing:-.01em}
-.cat-sub{font-size:var(--t-apoio);color:var(--tinta-2);margin-top:2px}
-.cat-ficha{
-  flex:0 0 auto;min-width:62px;min-height:var(--tap);
-  background:transparent;color:var(--tinta-2);border:0;border-left:1px solid var(--linha);
-  font-family:var(--display);font-size:var(--t-apoio);font-weight:700;cursor:pointer;
-}
+.cat-nome{font-weight:750;font-size:var(--t-nome);line-height:1.18}
+.cat-sub{font-size:var(--t-nota);color:var(--cinza);margin-top:3px;line-height:1.35}
+.cat-ficha{flex:0 0 auto;min-height:48px;padding:0 13px;font-size:var(--t-texto)}
 
 /* ==========================================================================
-   AVISO DE BACKUP VENCIDO
-   Faixa entre o cabeçalho e o cartão do treino do dia. Aparece quando há
-   sessões demais registradas desde a última exportação, e some sozinha depois
-   de exportar.
-
-   Nenhuma cor nova. Laranja está reservado a "está marcado" e o vermelho a
-   ação destrutiva, e nada aqui é uma coisa nem outra: é a única informação da
-   tela que não é sobre treino. Preto também não, porque o cartão do treino do
-   dia é o único bloco preto e um aviso preto logo acima dele disputaria a
-   atenção que a etapa 6 acabou de organizar. O que separa este cartão dos
-   outros é o contorno: tinta cheia no lugar do fio de cabelo, o mesmo recurso
-   que a lista da sessão usa no exercício aberto.
+   AVISO DE BACKUP VENCIDO E DE SESSÃO SEM CONCLUIR
+   Não é preto cheio nem vermelho: não marca nada e não apaga nada. O que o
+   destaca é o contorno de pixel, que nenhuma outra peça parada da tela tem.
    ========================================================================== */
-.backup-aviso{
-  background:var(--cartao);border:1px solid var(--tinta);
-  border-radius:var(--r-cartao);padding:16px;
-}
-.backup-aviso .lbl{margin-bottom:2px}
-.backup-aviso .txt{font-size:var(--t-texto);line-height:1.45}
-.backup-aviso .btn-row{margin-top:12px}
+.backup-aviso{padding:20px 18px 18px}
+.backup-aviso .btn-row{margin-top:14px}
 
 /* ==========================================================================
    CRONÔMETRO DE DESCANSO
    Barra fixa no rodapé, acima de todas as camadas: o descanso continua à
    vista com a ficha de execução aberta, que é justamente o que se lê durante
-   o descanso.
-
-   Não é laranja. O laranja significa "está marcado" e um descanso em curso
-   não é um estado marcado. A barra usa o preto, que na etapa 6 é superfície e
-   não estado, o mesmo do cartão do treino do dia e do topo das camadas.
-   O fim do descanso se anuncia invertendo a barra, creme sobre tinta virando
-   tinta sobre creme, sem gastar a cor que informa outra coisa.
+   o descanso. Rosa forte enquanto corre. No fim inverte para preto, que é
+   descanso feito, e a troca se vê de longe.
    ========================================================================== */
-/* Assenta em cima da barra de abas, que continua à vista durante o descanso:
-   é durante ele que se troca de aba para ler o histórico. Quem cuida da área
-   segura do aparelho ali embaixo é a barra, e não esta barra. */
+/* Assenta em cima da barra de abas, que continua à vista durante o descanso.
+   Quem cuida da área segura do aparelho ali embaixo é a barra. */
 .cron{
   position:fixed;left:0;right:0;bottom:calc(var(--h-abas) + env(safe-area-inset-bottom));
-  z-index:80;
-  margin:0 auto;max-width:720px;
-  background:var(--tinta);color:var(--sobre-tinta);
-  border-radius:var(--r-cartao) var(--r-cartao) 0 0;
-  box-shadow:0 -8px 28px rgba(23,22,26,.22);
-  overflow:hidden;
-  /* Desde a etapa 12 a barra de abas também é preta, e o cronômetro encosta
-     nela cobrindo o fio de cabelo que a separa do papel. Sem este, os dois
-     pretos viram um bloco só e o rótulo da aba parece parte do cronômetro. */
-  border-bottom:1px solid rgba(242,236,223,.14);
+  z-index:80;margin:0 auto;max-width:720px;
+  background:var(--rosa-forte);color:var(--preto);
+  padding:12px var(--margem) 10px;
 }
-.cron-track{height:4px;background:rgba(242,236,223,.22)}
-.cron-fill{height:100%;width:100%;background:var(--sobre-tinta)}
-.cron-linha{display:flex;align-items:center;gap:10px;padding:10px 14px}
+/* O tempo que falta são quadrados de 8 px que vão sumindo. */
+.cron-track{height:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 8px,transparent 8px 12px)}
+.cron-fill{height:100%;width:100%;background:repeating-linear-gradient(90deg,currentColor 0 8px,transparent 8px 12px)}
+.cron-linha{display:flex;align-items:center;gap:8px;padding-top:8px}
 .cron-txt{flex:1;min-width:0}
-.cron-tempo{
-  font-family:var(--display);font-size:var(--t-titulo);font-weight:700;line-height:1.1;
-  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
-}
-.cron-ex{font-size:var(--t-apoio);color:rgba(242,236,223,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cron-btn{
-  flex:0 0 auto;min-height:var(--tap);padding:0 16px;
-  background:transparent;color:var(--sobre-tinta);
-  border:1px solid rgba(242,236,223,.3);border-radius:var(--r-pilula);
-  font-family:var(--display);font-size:var(--t-texto);font-weight:700;cursor:pointer;
-}
-/* Fim do descanso: a barra inverte. */
-.cron.fim{background:var(--cartao);color:var(--tinta);box-shadow:0 -8px 28px rgba(23,22,26,.28)}
-.cron.fim .cron-track{background:rgba(23,22,26,.15)}
-.cron.fim .cron-fill{background:var(--tinta)}
-.cron.fim .cron-ex{color:var(--tinta-2)}
-.cron.fim .cron-btn{border-color:var(--linha)}
+.cron-tempo{font:400 var(--p-capa)/.75 var(--pixel);padding-top:4px}
+.cron-ex{font-size:var(--t-nota);font-weight:600;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cron-btn{flex:0 0 auto;padding:0 14px;font-size:var(--t-texto);background:var(--papel);color:var(--preto)}
+.cron.fim{background:var(--preto);color:var(--papel)}
 
 /* Camada aberta cobre a barra de abas, então o cronômetro desce até o rodapé
    e passa a cuidar da área segura sozinho. A classe é posta e tirada pela
    mesma contagem que trava a rolagem do fundo. */
-body.com-camada .cron{bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+body.com-camada .cron{bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 
 /* A barra cobre o rodapé, então enquanto ela existe o fim da página e o fim
    do corpo rolável de cada camada precisam de espaço a mais. Na página o
    espaço se soma ao da barra de abas, que está logo abaixo dela; na camada
    não, porque ali a barra de abas está coberta. A classe é posta e tirada
    por app.js junto com a barra. */
-body.com-cron{padding-bottom:calc(var(--h-abas) + 112px + env(safe-area-inset-bottom))}
-body.com-cron .camada-corpo{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.com-cron{padding-bottom:calc(var(--h-abas) + 136px + env(safe-area-inset-bottom))}
+body.com-cron .camada-corpo{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 
 /* ==========================================================================
    GRÁFICO DE PROGRESSÃO
-   Dentro do bloco Progressão, no fim da ficha de execução. O SVG é montado em
-   app.js, seção 8, e as cores ficam aqui, em regra de classe: atributo de
-   apresentação do SVG não aceita var(), então stroke e fill teriam de repetir
-   o valor da cor dentro do JavaScript.
-
-   Tudo é tinta sobre superfície rebaixada. Nada de laranja: laranja quer
-   dizer "está marcado" e o gráfico não marca nada.
+   Na ficha de execução e no peso corporal. O SVG é montado em app.js, seção 8,
+   e as cores ficam aqui, em regra de classe: atributo de apresentação do SVG
+   não aceita var().
    ========================================================================== */
-.grafico-box + .grafico-box{margin-top:14px}
-.grafico-box h4{
-  font-family:var(--display);font-size:var(--t-apoio);font-weight:600;
-  color:var(--tinta-2);margin:0 0 4px;
-}
+.grafico-box + .grafico-box{margin-top:18px}
+.grafico-box h4{font-size:var(--t-texto);font-weight:650;margin:0 0 6px}
 /* width 100% com height auto mantém a proporção do viewBox: escalar só a
    largura achataria os pontos e o texto. */
 .grafico{display:block;width:100%;height:auto}
-/* A caixa do gráfico é a superfície recuada do sistema, a mesma da célula do
-   calendário. Cobre só a área de desenho: as datas ficam embaixo dela. */
-.g-fundo{fill:var(--rebaixo)}
-/* A grade não usa --linha: sobre o rebaixo ela some. */
-.g-grade{stroke:rgba(23,22,26,.2);stroke-width:1}
-.g-eixo{font-family:var(--display);font-size:var(--t-nota);font-weight:600;fill:var(--tinta-2)}
-.g-linha{fill:none;stroke:var(--tinta);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.g-ponto{fill:var(--tinta)}
+.g-fundo{fill:var(--rosa-claro)}
+.g-grade{stroke:var(--rosa-forte);stroke-width:1}
+.g-eixo{font-family:var(--texto);font-size:var(--t-nota);font-weight:600;fill:var(--cinza)}
+.g-linha{fill:none;stroke:var(--preto);stroke-width:2.5;stroke-linejoin:miter}
+.g-ponto{fill:var(--preto)}
 /* Anel da cor do fundo no último registro, para ele não colar no vizinho. */
-.g-ultimo{stroke:var(--rebaixo);stroke-width:2}
-.grafico-legenda{font-size:var(--t-apoio);color:var(--tinta-2);margin-top:6px}
-/* Sobrescreve o tamanho de .bloco p, que é texto corrido de ficha. */
-.bloco p.grafico-nota{font-size:var(--t-nota);color:var(--tinta-2);margin-top:12px;line-height:1.45}
+.g-ultimo{stroke:var(--rosa-claro);stroke-width:2}
+.grafico-legenda{color:var(--cinza);margin-top:6px}
+.bloco p.grafico-nota{font-size:var(--t-nota);color:var(--cinza);margin-top:14px}
+
+/* Em 360 px a vaca encosta na borda para o título caber ao lado dela. */
+@media (max-width:380px){
+  .na-hoje .couro{right:-26px}
+  .vaca{right:30px}
+}
 
 /* ==========================================================================
    TOQUE E MOVIMENTO
-   Todo botão responde quando o dedo encosta, e não quando sai. Pílula encolhe,
-   linha de lista escurece. Fora isso só se movem a camada e o cronômetro, que
-   aparecem por cima do que se estava lendo. Trocar de aba e abrir exercício
-   não têm animação: acontecem dezenas de vezes por treino.
+   Todo botão responde quando o dedo encosta, e não quando sai. Peça encolhe,
+   linha de lista escurece. Fora isso só se movem a mancha do exercício, que
+   cresce ao marcar, e a camada e o cronômetro, que aparecem por cima do que se
+   estava lendo. Trocar de aba e abrir exercício não têm animação: acontecem
+   dezenas de vezes por treino.
    ========================================================================== */
-.btn,.picker button,.camada-fechar,.cron-btn,.cal-nav{
-  transition:transform 120ms var(--saida),background-color 120ms ease;
-}
-:is(.btn,.picker button,.camada-fechar,.cron-btn,.cal-nav):active:not(:disabled){transform:scale(.97)}
-.ex-check:active span{transform:scale(.9)}
-:is(.ex-abre,.item-cab,.cat-escolher,.cat-ficha,.creditos a):active:not(:disabled){background-color:var(--pressao)}
-.linha:active{background-color:var(--rebaixo)}
-.aba:active{background-color:rgba(242,236,223,.1)}
+:is(.btn,.picker button,.camada-fechar,.cron-btn,.cal-nav,.cat-ficha){transition:transform 120ms var(--saida)}
+:is(.btn,.picker button,.camada-fechar,.cron-btn,.cal-nav,.cat-ficha):active:not(:disabled){transform:scale(.97)}
+.ex-check:active .caixa{transform:scale(.88)}
+:is(.ex-abre,.item-cab,.cat-escolher,.creditos a):active:not(:disabled){background-color:var(--pressao)}
+.linha:active{background-color:var(--rosa)}
+.aba:active{background-color:var(--rosa-claro)}
 
 .camada-fundo{animation:aparece 200ms ease}
-.camada-painel{animation:sobe 220ms var(--saida)}
-.cron{animation:sobe 220ms var(--saida)}
+.camada-painel,.cron{animation:sobe 220ms var(--saida)}
 @keyframes aparece{from{opacity:0}}
 @keyframes sobe{from{opacity:0;transform:translateY(14px)}}
 
 @media (prefers-reduced-motion:reduce){
   .camada-painel,.cron{animation-name:aparece}
-  :is(.btn,.picker button,.camada-fechar,.cron-btn,.cal-nav):active:not(:disabled),
-  .ex-check:active span{transform:none}
+  .ex-check .mancha{transition:none}
+  :is(.btn,.picker button,.camada-fechar,.cron-btn,.cal-nav,.cat-ficha):active:not(:disabled),
+  .ex-check:active .caixa{transform:none}
 }
 
 /* ==========================================================================
