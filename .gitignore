@@ -1,0 +1,13 @@
+# Saídas locais de ferramenta de autor. O dataset bruto tem 20 MB e é baixado
+# sob demanda pelos scripts, não versionado.
+/scripts/tmp/
+*.tmp
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Nada pessoal no repositório público.
+/CLAUDE.local.md
+/treino_*.json

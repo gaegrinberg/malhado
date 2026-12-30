@@ -1,0 +1,16 @@
+{
+  "name": "malhado-player3d",
+  "private": true,
+  "description": "Empacota o player 3D em lib/player3d.js. Ferramenta de autor, não vai para o app.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node empacotar.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

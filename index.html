@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Tema claro fixo desde a etapa 6. Sem isso o Android desenharia os
+     controles nativos, principalmente o campo de data, no esquema escuro
+     dentro de uma pagina clara. -->
+<meta name="color-scheme" content="light">
+<!-- App de uso pessoal. Endereço aberto, mas fora de buscadores. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Malhado</title>
+
+<!-- Instalação como app. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ede6d8">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icones/icon-192.png">
+<link rel="apple-touch-icon" href="icones/icon-192.png">
+
+<!-- A fonte é asset local, não CDN. O preload evita o piscar do texto na fonte
+     do sistema no primeiro acesso. crossorigin é obrigatório para fonte mesmo
+     na mesma origem, senão o navegador baixa duas vezes. -->
+<link rel="preload" href="fontes/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <!-- Vaca malhada fazendo bíceps, pixel art numa grade de 47 por 36,
+         pintada à mão pelo usuário na etapa 14. Ela é creme sobre fundo preto
+         e não tem contorno, então sobre o creme do cabeçalho sumiria: por isso
+         vive dentro de um selo em tinta, que é o próprio ícone do app em
+         miniatura. Um caminho por cor; o fundo não é desenhado, é o selo. A
+         mesma grade está em scripts/gerar-icones.ps1, que gera os PNG e
+         imprime estes três caminhos. -->
+    <span class="marca-selo">
+      <svg viewBox="0 0 47 36" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+        <path class="m-creme" d="M25 0h1v1h-1zM13 1h1v1h-1zM26 1h1v1h-1zM12 2h2v1h-2zM26 2h2v1h-2zM12 3h2v1h-2zM25 3h3v1h-3zM12 4h3v1h-3zM16 4h4v1h-4zM25 4h2v1h-2zM13 5h2v1h-2zM15 10h2v1h-2zM19 10h5v1h-5zM26 10h1v1h-1zM14 11h3v1h-3zM18 11h1v1h-1zM20 11h3v1h-3zM24 11h1v1h-1zM26 11h1v1h-1zM14 12h4v1h-4zM20 12h3v1h-3zM26 12h1v1h-1zM15 13h11v1h-11zM16 14h3v1h-3zM33 14h4v1h-4zM16 15h2v1h-2zM32 15h6v1h-6zM16 16h1v1h-1zM32 16h6v1h-6zM16 17h1v1h-1zM33 17h6v1h-6zM16 18h1v1h-1zM36 18h3v1h-3zM14 19h2v1h-2zM35 19h4v1h-4zM14 20h3v1h-3zM35 20h5v1h-5zM10 21h8v1h-8zM27 21h3v1h-3zM31 21h2v1h-2zM35 21h5v1h-5zM9 22h4v1h-4zM15 22h5v1h-5zM26 22h8v1h-8zM35 22h5v1h-5zM8 23h3v1h-3zM17 23h17v1h-17zM35 23h5v1h-5zM8 24h3v1h-3zM17 24h7v1h-7zM25 24h4v1h-4zM31 24h9v1h-9zM8 25h3v1h-3zM17 25h6v1h-6zM25 25h5v1h-5zM31 25h9v1h-9zM7 26h4v1h-4zM17 26h5v1h-5zM27 26h3v1h-3zM31 26h8v1h-8zM7 27h5v1h-5zM17 27h4v1h-4zM28 27h2v1h-2zM32 27h4v1h-4zM6 28h4v1h-4zM11 28h2v1h-2zM15 28h5v1h-5zM29 28h1v1h-1zM6 29h5v1h-5zM14 29h5v1h-5zM29 29h1v1h-1zM6 30h7v1h-7zM15 30h5v1h-5zM29 30h1v1h-1zM7 31h8v1h-8zM16 31h5v1h-5zM28 31h1v1h-1zM8 32h8v1h-8zM17 32h5v1h-5zM27 32h2v1h-2zM11 33h5v1h-5zM17 33h6v1h-6zM25 33h4v1h-4zM13 34h3v1h-3zM17 34h12v1h-12z"/>
+        <path class="m-laranja" d="M16 6h11v1h-11zM15 7h12v1h-12zM42 7h1v1h-1zM15 8h12v1h-12zM42 8h1v1h-1zM15 9h1v1h-1zM41 9h1v1h-1zM44 11h2v1h-2zM1 12h1v1h-1zM42 12h2v1h-2zM2 13h1v1h-1zM3 14h1v1h-1zM43 15h1v1h-1zM1 16h2v1h-2zM44 16h2v1h-2zM3 17h2v1h-2zM2 19h2v1h-2zM1 20h1v1h-1zM21 35h4v1h-4z"/>
+        <path class="m-rosado" d="M28 6h3v1h-3zM10 7h3v1h-3zM28 7h1v1h-1zM31 7h1v1h-1zM8 8h2v1h-2zM13 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM8 9h2v1h-2zM13 9h1v1h-1zM28 9h2v1h-2zM10 10h3v1h-3zM20 14h7v1h-7zM19 15h9v1h-9zM18 16h2v1h-2zM22 16h3v1h-3zM27 16h2v1h-2zM18 17h2v1h-2zM22 17h3v1h-3zM27 17h2v1h-2zM18 18h11v1h-11zM18 19h2v1h-2zM27 19h1v1h-1zM19 20h7v1h-7zM20 21h6v1h-6z"/>
+      </svg>
+    </span>
+    <h1>Malhado</h1>
+  </div>
+  <div class="meta" id="hojeLabel"></div>
+</header>
+
+<!-- AVISO DE BACKUP VENCIDO
+     Fica fora dos paineis, entre o cabecalho e a aba aberta, porque e aviso do
+     app inteiro e nao de uma aba: o risco de perder o historico nao muda de
+     lugar quando o usuario vai olhar o calendario.
+     Nao e laranja nem vermelho: laranja quer dizer "esta marcado" e vermelho e
+     acao destrutiva. O que destaca esta faixa dos outros cartoes e o contorno
+     de tinta no lugar do fio de cabelo. -->
+<section id="secaoBackup" class="hidden">
+  <div class="backup-aviso">
+    <div class="lbl">Backup</div>
+    <div class="txt" id="backupTexto"></div>
+    <div class="btn-row">
+      <button class="btn" id="btnBackupAgora" type="button">Exportar agora</button>
+      <button class="btn" id="btnBackupDepois" type="button">Depois</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     PAINEIS DAS ABAS
+     Um painel por aba, todos no mesmo documento e na mesma rolagem de pagina:
+     quem esconde os outros e a classe hidden, posta por app.js. Nao ha rota,
+     nao ha hash e nao ha historico do navegador, ver a secao 4 do CLAUDE.md.
+     ====================================================================== -->
+
+<!-- ABA HOJE. O treino do dia e a sessao em edicao. E a aba que abre. -->
+<div class="painel" id="pnHoje">
+
+  <!-- SELETOR DE TREINO + PROGRESSO SEMANAL
+       Único bloco preto da tela. É o que faz o resto do app parar de disputar
+       atenção com o treino do dia. -->
+  <section>
+    <div class="destaque">
+      <h2>Treino do dia</h2>
+      <!-- Os botoes sao gerados por app.js a partir dos treinos salvos, para o
+           editor da etapa 5 poder criar treinos alem de A, B e C. -->
+      <div class="picker" id="picker"></div>
+      <div class="weekbar">
+        <div class="track"><div class="fill" id="weekFill"></div></div>
+        <div class="meta" id="weekCount">0 de 3</div>
+      </div>
+      <div class="msg" id="msgTreino"></div>
+    </div>
+  </section>
+
+  <!-- SESSÃO ATUAL -->
+  <section id="sessao" class="hidden">
+    <div class="card">
+      <h2 class="titulo-sessao" id="sessaoTitulo"></h2>
+      <div class="meta" id="sessaoFoco"></div>
+      <div class="sessao-campos">
+        <div class="field">
+          <!-- Sem a unidade no rotulo: em 360 px de tela "Peso corporal (kg)"
+               quebra em duas linhas e desalinha o campo do lado da data. A
+               unidade aparece no placeholder e na linha de referencia. -->
+          <label for="pesoCorporal">Peso corporal</label>
+          <input id="pesoCorporal" type="text" inputmode="decimal" placeholder="kg">
+          <div class="last" id="pesoUltimo"></div>
+        </div>
+        <div class="field">
+          <label for="dataSessao">Data</label>
+          <input id="dataSessao" type="date">
+          <div class="last"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sanfona: so um exercicio fica aberto por vez. Montada por app.js. -->
+    <div id="lista"></div>
+
+    <div class="cardio" id="cardioBox">
+      <div class="lbl">Cardio</div>
+      <div id="cardioTexto"></div>
+    </div>
+
+    <button class="btn primary" id="btnConcluir" type="button">Marcar sessão como concluída</button>
+    <div class="msg" id="msgSessao"></div>
+  </section>
+</div>
+
+<!-- ABA HISTORICO. O que ja foi feito: o calendario, o peso corporal ao longo
+     do tempo e a lista das sessoes registradas. -->
+<div class="painel hidden" id="pnHistorico">
+  <section>
+    <div class="card">
+      <!-- Um mes por vez, com os dois botoes de navegacao. Ate aqui eram as
+           ultimas oito semanas em fila, que respondia "treinei nos ultimos
+           dias" mas nao "o que fiz em agosto". O titulo e o mes exibido. -->
+      <div class="cal-topo">
+        <h2 id="calTitulo"></h2>
+        <button class="cal-nav" id="calAnterior" type="button" aria-label="Mês anterior">&lsaquo;</button>
+        <button class="cal-nav" id="calProximo" type="button" aria-label="Mês seguinte">&rsaquo;</button>
+      </div>
+      <table class="cal" id="cal"></table>
+      <div class="legend" id="legendaCal"></div>
+    </div>
+  </section>
+
+  <!-- Peso corporal. O mesmo grafico da progressao de carga da etapa 9, com a
+       mesma regra: com menos de dois registros nao desenha nada, e ai a secao
+       inteira fica escondida. -->
+  <section id="secaoPeso" class="hidden">
+    <div class="card">
+      <h2>Peso corporal</h2>
+      <div id="pesoGrafico"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Sessões registradas</h2>
+      <div id="listaSessoes"></div>
+      <div class="legend" id="legendaSessoes"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ABA TREINOS. O editor, que ate a etapa 11 era uma camada aberta por um
+     botao no cartao do treino do dia. Duas telas no mesmo painel: a lista de
+     treinos com a meta semanal, e a edicao de um treino. O botao Voltar
+     aparece so na segunda. -->
+<div class="painel hidden" id="pnTreinos">
+  <div class="painel-topo">
+    <div class="painel-titulo">
+      <div class="painel-nome" id="editorTitulo">Treinos</div>
+      <div class="meta" id="editorSub"></div>
+    </div>
+    <button class="btn curto hidden" id="btnVoltarEditor" type="button">Voltar</button>
+  </div>
+  <div id="editorCorpo"></div>
+</div>
+
+<!-- ABA CATALOGO. Os 124 exercicios em modo consulta: tocar na linha abre a
+     ficha de execucao, sem estar editando treino nenhum. A mesma busca e os
+     mesmos filtros do seletor, montados a partir do proprio catalogo.
+     Os campos ficam fora do bloco que app.js redesenha, senao o campo de
+     busca perderia o foco a cada tecla digitada. -->
+<div class="painel hidden" id="pnCatalogo">
+  <div class="cat-filtros">
+    <input id="buscaCat" type="search" autocomplete="off" placeholder="Buscar por nome, músculo ou equipamento">
+    <div class="btn-row">
+      <select id="filtroGrupoCat" aria-label="Filtrar por grupo muscular"></select>
+      <select id="filtroEquipCat" aria-label="Filtrar por equipamento"></select>
+    </div>
+  </div>
+  <div class="meta" id="catContagem"></div>
+  <div id="catLista"></div>
+</div>
+
+<!-- ABA APP. Backup, dados e estado do app. -->
+<div class="painel hidden" id="pnApp">
+
+  <!-- DADOS -->
+  <section id="secaoDados">
+    <div class="card">
+      <h2>Dados</h2>
+      <!-- Quando foi o ultimo backup e quantas sessoes existem desde ele. E a
+           mesma conta que decide se a faixa de aviso aparece la em cima. -->
+      <div class="meta" id="statusBackup" style="margin-bottom:12px"></div>
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn" id="btnExport" type="button">Exportar JSON</button>
+        <button class="btn" id="btnImport" type="button">Importar JSON</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn danger" id="btnResetSemana" type="button">Resetar semana</button>
+        <button class="btn danger" id="btnApagar" type="button">Apagar tudo</button>
+      </div>
+
+      <div id="painelExport" class="hidden" style="margin-top:12px">
+        <textarea id="txtExport" readonly></textarea>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn" id="btnCopiar" type="button">Copiar</button>
+          <button class="btn" id="btnBaixar" type="button">Baixar arquivo</button>
+        </div>
+        <!-- Passar o arquivo para outro aparelho pela folha de compartilhamento
+             do Android. Fica escondido onde o navegador nao compartilha arquivo.
+             Linha inteira: em meia largura o rotulo quebra em duas linhas. -->
+        <button class="btn hidden" id="btnEnviar" type="button" style="margin-top:8px">Enviar backup</button>
+      </div>
+
+      <div id="painelImport" class="hidden" style="margin-top:12px">
+        <textarea id="txtImport" placeholder="Cole aqui o JSON exportado"></textarea>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn" id="btnImportColado" type="button">Importar do texto</button>
+          <button class="btn" id="btnImportArquivo" type="button">Escolher arquivo</button>
+        </div>
+        <input type="file" id="fileInput" accept="application/json,.json" class="hidden">
+      </div>
+
+      <div class="msg" id="msgDados"></div>
+      <div class="legend">
+        Os dados ficam apenas neste aparelho, dentro do app. Desinstalar o app ou limpar
+        os dados do site apaga tudo. Exportar é o único backup: o app registra como backup
+        copiar, baixar ou enviar o arquivo, sem ter como saber onde ele foi parar depois.
+        Para levar o histórico a outro aparelho, envie o arquivo e use Importar JSON lá.
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTADO DO APP -->
+  <section>
+    <div class="card">
+      <h2>App</h2>
+      <div class="meta" id="statusOffline">Verificando instalação offline.</div>
+      <!-- As animacoes nao entram em cache na instalacao: o catalogo inteiro
+           pesa demais. O app guarda por demanda apenas as dos treinos salvos. -->
+      <div class="meta" id="statusMidia" style="margin-top:4px"></div>
+      <!-- O descanso avisa por som e vibracao com a tela ligada. Em segundo
+           plano o aviso e uma notificacao, que precisa de permissao. -->
+      <div class="meta" id="statusAvisos" style="margin-top:4px"></div>
+      <!-- Empilhados e nao em duas colunas: sao rotulos longos que quebravam em
+           duas linhas em meia largura de tela, e um deles fica escondido na
+           maior parte do tempo, o que deixava um buraco na linha. -->
+      <div class="btn-col" style="margin-top:12px">
+        <button class="btn hidden" id="btnInstalar" type="button">Instalar no celular</button>
+        <button class="btn" id="btnAtualizar" type="button">Procurar atualização</button>
+        <button class="btn hidden" id="btnBaixarMidia" type="button">Guardar animações para uso offline</button>
+        <button class="btn hidden" id="btnAvisos" type="button">Permitir aviso de fim de descanso</button>
+      </div>
+      <div class="msg" id="msgApp"></div>
+    </div>
+  </section>
+
+  <!-- CREDITOS
+       As licencas MIT pedem que o texto acompanhe o que foi usado. Os arquivos
+       estao em licencas/ e entram no cache do app, entao abrem sem internet. -->
+  <section>
+    <div class="card">
+      <h2>Créditos</h2>
+      <div class="meta">O app usa trabalho aberto de outras pessoas, sob licença MIT.</div>
+      <ul class="creditos">
+        <li><a href="licencas/talktofit-3d-exercises.txt" target="_blank" rel="noopener">TalktoFit 3D Exercises<span>Movimentos, corpo e player das animações. Mustafa Cihat Aykaş.</span></a></li>
+        <li><a href="licencas/gym3d.txt" target="_blank" rel="noopener">gym3d<span>Máquinas e bancos das animações. devteamdrew.</span></a></li>
+        <li><a href="licencas/three.txt" target="_blank" rel="noopener">three.js<span>Desenho em 3D.</span></a></li>
+        <li><a href="licencas/exercises-dataset.txt" target="_blank" rel="noopener">exercises-dataset<span>Base dos textos de execução. Hasan Emir Yıldırım.</span></a></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     BARRA DE ABAS
+     Fixa no rodape, ao alcance do polegar, que e como o app e usado dentro da
+     academia. Nao e tablist: e navegacao, com aria-current na aba aberta.
+     role=tab pede navegacao por seta e foco itinerante, contrato que uma barra
+     de app nao cumpre e que ninguem exerce no celular.
+     Fica abaixo das camadas no empilhamento: a ficha, o seletor e qualquer
+     coisa modal cobrem a barra. O cronometro, que nao e modal, assenta em cima
+     dela.
+     ====================================================================== -->
+<nav class="abas" id="abas" aria-label="Seções do app">
+  <button class="aba" type="button" data-aba="hoje" aria-current="page">Hoje</button>
+  <button class="aba" type="button" data-aba="historico">Histórico</button>
+  <button class="aba" type="button" data-aba="treinos">Treinos</button>
+  <button class="aba" type="button" data-aba="catalogo">Catálogo</button>
+  <button class="aba" type="button" data-aba="app">App</button>
+</nav>
+
+<!-- CAMADAS SOBREPOSTAS
+     Ficha de execucao e seletor de exercicio tem a mesma casca: fundo escuro,
+     topo fixo com o botao Fechar e corpo rolavel. O que muda e o conteudo,
+     montado por app.js. A ordem de empilhamento esta no z-index de cada id em
+     styles.css: a ficha abre por cima do seletor.
+     O editor de treinos era a terceira camada e deixou de ser na etapa 11:
+     virou a aba Treinos. -->
+
+<!-- Ficha de execucao. Aberta pelo botao Ficha de cada exercicio da sessao, de
+     dentro do seletor do catalogo e da aba Catalogo. -->
+<div id="ficha" class="camada hidden" role="dialog" aria-modal="true" aria-labelledby="fichaNome">
+  <div class="camada-fundo" id="fichaFundo"></div>
+  <div class="camada-painel">
+    <div class="camada-topo">
+      <div class="camada-titulo">
+        <div class="camada-nome" id="fichaNome"></div>
+        <div class="meta" id="fichaSub"></div>
+      </div>
+      <button class="camada-fechar" id="btnFecharFicha" type="button">Fechar</button>
+    </div>
+    <div class="camada-corpo" id="fichaCorpo"></div>
+  </div>
+</div>
+
+<!-- Seletor de exercicio do catalogo, aberto de dentro da aba Treinos para
+     trocar ou acrescentar. Os filtros ficam fora do corpo rolavel de
+     proposito: continuam ao alcance durante a rolagem e, principalmente, o
+     campo de busca nao e redesenhado quando a lista de resultados muda, senao
+     perderia o foco a cada tecla. -->
+<div id="seletor" class="camada hidden" role="dialog" aria-modal="true" aria-labelledby="seletorTitulo">
+  <div class="camada-fundo" id="seletorFundo"></div>
+  <div class="camada-painel">
+    <div class="camada-topo">
+      <div class="camada-titulo">
+        <div class="camada-nome" id="seletorTitulo">Escolher exercício</div>
+        <div class="meta" id="seletorSub"></div>
+      </div>
+      <button class="camada-fechar" id="btnFecharSeletor" type="button">Fechar</button>
+    </div>
+    <div class="camada-filtros">
+      <input id="buscaEx" type="search" autocomplete="off" placeholder="Buscar por nome, músculo ou equipamento">
+      <div class="btn-row">
+        <select id="filtroGrupo" aria-label="Filtrar por grupo muscular"></select>
+        <select id="filtroEquip" aria-label="Filtrar por equipamento"></select>
+      </div>
+    </div>
+    <div class="camada-corpo" id="seletorCorpo">
+      <div class="meta" id="seletorContagem"></div>
+      <div id="seletorLista"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CRONOMETRO DE DESCANSO
+     Barra fixa no rodape, por cima de todas as camadas: o descanso continua a
+     vista com a ficha de execucao aberta. Assenta em cima da barra de abas
+     enquanto nao ha camada aberta, e desce ate o rodape quando ha, porque ai a
+     barra de abas esta coberta.
+     Fica escondida enquanto nao ha descanso em curso, e por isso nao rouba
+     espaco do resto do tempo.
+     aria-live desligado de proposito: o tempo muda cinco vezes por segundo e
+     um leitor de tela leria cada troca. -->
+<div id="cron" class="cron hidden" role="timer" aria-live="off">
+  <div class="cron-track"><div class="cron-fill" id="cronFill"></div></div>
+  <div class="cron-linha">
+    <div class="cron-txt">
+      <div class="cron-tempo" id="cronTempo">00:00</div>
+      <div class="cron-ex" id="cronEx"></div>
+    </div>
+    <button class="cron-btn" id="btnCronMais" type="button">+30s</button>
+    <button class="cron-btn" id="btnCronParar" type="button">Parar</button>
+  </div>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

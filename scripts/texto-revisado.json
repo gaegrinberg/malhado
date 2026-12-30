@@ -1,0 +1,242 @@
+{
+  "_leia": "Revisão à mão do texto ptBR do dataset. A tradução é de máquina e erra em detalhes que mudam o exercício, principalmente pegada. 'revisados' lista os ids conferidos linha a linha. 'correcoes' substitui os passos inteiros de um exercício. 'equipamentos' corrige o equipamento de um exercício. Ferramenta de autor: entra em dados/catalogo.json pelo gerar-catalogo.py.",
+  "revisados": [
+    "0431",
+    "0314",
+    "0336",
+    "0405",
+    "0334",
+    "0200",
+    "2135",
+    "1757",
+    "2330",
+    "0180",
+    "3645",
+    "0203",
+    "0294",
+    "0705",
+    "0410",
+    "0245",
+    "0279",
+    "1269",
+    "0795",
+    "0417",
+    "0175"
+  ],
+  "correcoes": {
+    "0336": {
+      "motivo": "O dataset descreve o avanço com passo. No treino ele é estático.",
+      "instrucoes": [
+        "Fique em pé, com um haltere em cada mão, e leve um pé à frente e o outro atrás, na largura dos quadris.",
+        "Fique na ponta do pé de trás. Os pés não saem do lugar durante a série.",
+        "Desça na vertical, dobrando os dois joelhos, até o joelho de trás quase tocar o chão.",
+        "Mantenha o tronco ereto e o joelho da frente na direção do pé.",
+        "Empurre o chão com o pé da frente e suba até quase estender os joelhos.",
+        "Faça todas as repetições de um lado e depois troque as pernas."
+      ]
+    },
+    "2330": {
+      "motivo": "O texto descrevia a máquina de puxada sentada com apoio de joelhos. O exercício do catálogo é outro: em pé, no meio do crossover, uma alça em cada polia alta. Além disso a tradução inverteu a pegada, que no original é pronada.",
+      "instrucoes": [
+        "Fique em pé no meio da estação, com uma alça presa em cada polia alta.",
+        "Segure as alças com pegada pronada, braços estendidos acima da cabeça e um pouco mais abertos que a largura dos ombros.",
+        "Mantenha o peito erguido, o abdômen contraído e uma leve curvatura na lombar.",
+        "Puxe as alças para baixo e para os lados, até a altura do peito, aproximando as omoplatas.",
+        "Faça uma pausa no fim do movimento e depois volte lentamente, controlando a subida.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0203": {
+      "motivo": "O texto descrevia a remada inclinada na polia baixa. O exercício do catálogo é o face pull: em pé, corda na polia alta, na altura do rosto.",
+      "instrucoes": [
+        "Prenda a corda na polia alta, um pouco acima da altura da cabeça.",
+        "Fique de frente para a estação, pés na largura dos ombros, e dê um passo para trás para tensionar o cabo.",
+        "Segure as pontas da corda com as palmas voltadas uma para a outra.",
+        "Puxe a corda em direção ao rosto, afastando as mãos e mantendo os cotovelos acima da linha dos punhos.",
+        "Faça uma pausa com as omoplatas aproximadas e depois volte lentamente à posição inicial.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0245": {
+      "motivo": "A tradução inverteu a pegada. No original é supinada.",
+      "instrucoes": [
+        "Ponha o banco de frente para a polia alta, com a barra acima da cabeça.",
+        "Sente-se e segure a barra com pegada supinada, palmas voltadas para você, mãos na largura dos ombros.",
+        "Mantenha as costas retas, os pés firmes no chão e incline-se levemente para trás.",
+        "Puxe a barra até o peito, aproximando as omoplatas.",
+        "Faça uma pausa no fim do movimento e depois solte a barra lentamente até a posição inicial.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0180": {
+      "motivo": "A tradução dizia mãos voltadas para cima e palmas voltadas para baixo na mesma frase. Também descrevia a máquina de remada sentada, que a estação de polias não tem.",
+      "instrucoes": [
+        "Sente-se de frente para a polia baixa, no chão ou no banco, com os joelhos levemente flexionados e os pés apoiados.",
+        "Segure o pegador com as palmas voltadas para baixo ou uma para a outra, conforme o acessório.",
+        "Mantenha as costas retas e incline-se levemente à frente, sem arredondar a lombar.",
+        "Puxe o pegador em direção ao abdômen, aproximando as omoplatas.",
+        "Faça uma pausa no ponto de maior contração e depois solte lentamente até a posição inicial.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0200": {
+      "motivo": "A tradução chamava a pegada neutra de pegada simples.",
+      "instrucoes": [
+        "Prenda a corda na polia alta.",
+        "Fique de frente para a estação, pés na largura dos ombros e joelhos levemente flexionados.",
+        "Segure a corda com as palmas voltadas uma para a outra.",
+        "Mantenha os cotovelos junto ao corpo e os braços imóveis durante todo o exercício.",
+        "Expire e empurre a corda para baixo, estendendo os cotovelos até os braços ficarem retos.",
+        "Faça uma pausa, inspire e volte lentamente à posição inicial, flexionando os cotovelos.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "1757": {
+      "motivo": "O dataset descreve a versão sem apoio. No treino a mão livre se apoia na estação.",
+      "instrucoes": [
+        "Fique em pé ao lado da estação, com um haltere na mão do lado oposto à perna de apoio e a outra mão apoiada na estação.",
+        "Tire o outro pé do chão e deixe o joelho da perna de apoio levemente flexionado.",
+        "Leve o quadril para trás e incline o tronco, com a perna livre subindo atrás, alinhada com ele.",
+        "Desça o haltere rente à perna até onde a coluna continuar reta.",
+        "Volte levando o quadril à frente, até ficar em pé.",
+        "Faça todas as repetições de um lado e depois troque."
+      ]
+    },
+    "3645": {
+      "motivo": "O dataset descreve a versão no chão. No treino as costas ficam no banco.",
+      "instrucoes": [
+        "Sente-se no chão, de costas para a lateral do banco, e apoie nele a parte alta das costas.",
+        "Firme um pé no chão, com o joelho flexionado, e estenda a outra perna à frente.",
+        "Empurre o chão com o calcanhar e suba o quadril até tronco e coxa ficarem em linha.",
+        "Faça uma pausa no topo, com o glúteo contraído.",
+        "Desça o quadril devagar, sem apoiá-lo no chão.",
+        "Faça todas as repetições de um lado e depois troque de perna."
+      ]
+    },
+    "0198": {
+      "motivo": "O dataset descreve a máquina com assento e apoio de joelhos.",
+      "instrucoes": [
+        "Ponha o banco de frente para a polia alta, com a barra acima da cabeça.",
+        "Sente-se e segure a barra com pegada pronada, palmas para a frente, mãos um pouco mais abertas que os ombros.",
+        "Mantenha as costas retas, os pés firmes no chão e incline-se levemente para trás.",
+        "Puxe a barra até a parte alta do peito, aproximando as omoplatas.",
+        "Faça uma pausa e depois solte a barra lentamente até a posição inicial.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0339": {
+      "motivo": "O texto descrevia outro exercício, de costas e com o haltere no abdômen.",
+      "instrucoes": [
+        "Deite-se de bruços no banco, com os joelhos na borda e o haltere preso entre os pés.",
+        "Segure o banco com as mãos e mantenha o quadril apoiado.",
+        "Dobre os joelhos e leve o haltere em direção aos glúteos, até as canelas ficarem na vertical.",
+        "Faça uma pausa e depois desça devagar, até quase estender os joelhos.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0489": {
+      "motivo": "O texto descrevia o banco de hiperextensão, e o exercício do catálogo é no solo.",
+      "instrucoes": [
+        "Deite-se de bruços no colchonete, com as pernas estendidas e os braços à frente.",
+        "Contraia os glúteos e tire do chão, ao mesmo tempo, o peito, os braços e as pernas.",
+        "Mantenha a cabeça alinhada com a coluna, olhando para o chão.",
+        "Faça uma pausa no alto e depois desça devagar.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0129": {
+      "motivo": "O texto mandava estender as pernas, e o exercício é com os joelhos flexionados.",
+      "instrucoes": [
+        "Sente-se na beirada do banco, com as mãos na borda, ao lado dos quadris.",
+        "Deslize os glúteos para fora do banco, com os joelhos flexionados e os pés inteiros no chão.",
+        "Dobre os cotovelos e desça o corpo, mantendo as costas próximas ao banco.",
+        "Pare quando os braços ficarem paralelos ao chão.",
+        "Empurre o banco e volte à posição inicial.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "3667": {
+      "motivo": "O texto mandava levantar a perna de cima, que é abdução. O exercício é de adução.",
+      "instrucoes": [
+        "Deite-se de lado, com a perna de baixo estendida e a cabeça apoiada no braço.",
+        "Passe a perna de cima à frente do corpo e apoie o pé no chão.",
+        "Suba a perna de baixo, estendida, sem rolar o quadril para trás.",
+        "Faça uma pausa no alto e depois desça devagar.",
+        "Faça todas as repetições de um lado e depois troque."
+      ]
+    },
+    "0168": {
+      "motivo": "O texto mandava ficar de frente para a polia. A adução é feita de lado.",
+      "instrucoes": [
+        "Prenda a tornozeleira na polia baixa e no tornozelo da perna mais próxima da estação.",
+        "Fique em pé de lado para a estação, longe o bastante para tensionar o cabo, com uma mão apoiada.",
+        "Com a perna estendida, leve-a para dentro até cruzar à frente da perna de apoio.",
+        "Faça uma pausa e depois volte devagar, sem inclinar o tronco.",
+        "Faça todas as repetições de um lado e depois troque."
+      ]
+    },
+    "2812": {
+      "motivo": "O texto descrevia a subida no banco. O exercício é o afundo com o pé de trás apoiado.",
+      "instrucoes": [
+        "Fique de costas para o banco, com um haltere em cada mão, e apoie nele o peito do pé de trás.",
+        "Deixe o pé da frente longe o bastante para o joelho não passar muito dele na descida.",
+        "Desça na vertical até o joelho de trás chegar perto do chão.",
+        "Empurre o chão com o pé da frente e suba.",
+        "Faça todas as repetições de um lado e depois troque."
+      ]
+    },
+    "0496": {
+      "motivo": "O texto descrevia a flexão de joelhos deitado. O exercício é a flexão nórdica.",
+      "instrucoes": [
+        "Ajoelhe-se sobre algo macio, com os calcanhares presos sob um apoio firme.",
+        "Mantenha joelhos, quadril e ombros em linha.",
+        "Desça o corpo à frente devagar, freando com a parte de trás da coxa.",
+        "Quando não conseguir mais frear, apoie as mãos no chão.",
+        "Empurre o chão com as mãos e volte à posição inicial.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0730": {
+      "motivo": "O texto descrevia um movimento em pé. O exercício é deitado, com o calcanhar deslizando.",
+      "instrucoes": [
+        "Deite-se de costas, com um calcanhar sobre um pano em piso liso e a outra perna no ar.",
+        "Suba o quadril e mantenha-o alto.",
+        "Deslize o calcanhar para longe, estendendo o joelho sem deixar o quadril cair.",
+        "Puxe o calcanhar de volta em direção aos glúteos.",
+        "Faça todas as repetições de um lado e depois troque."
+      ]
+    },
+    "0296": {
+      "motivo": "O texto mandava girar as palmas para a frente. O supino fechado é com pegada neutra.",
+      "instrucoes": [
+        "Deite-se no banco com um haltere em cada mão, junto ao peito.",
+        "Deixe as palmas voltadas uma para a outra e os halteres próximos.",
+        "Empurre os halteres para cima até estender os cotovelos.",
+        "Desça devagar, com os cotovelos rentes ao tronco.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "3021": {
+      "motivo": "O texto mandava descer o peito. Só as escápulas se movem, com os cotovelos estendidos.",
+      "instrucoes": [
+        "Fique na posição de prancha alta, com as mãos sob os ombros e o corpo em linha reta.",
+        "Sem dobrar os cotovelos, deixe o peito descer entre os ombros, aproximando as omoplatas.",
+        "Empurre o chão e afaste as omoplatas, até as costas ficarem levemente arredondadas.",
+        "Repita pelo número desejado de repetições."
+      ]
+    },
+    "0417": {
+      "motivo": "O dataset descreve a versão no chão. No treino é na borda de um degrau, com pausa embaixo.",
+      "instrucoes": [
+        "Apoie a ponta dos pés na borda de um degrau, com os calcanhares livres e um haltere em cada mão.",
+        "Suba os calcanhares o mais alto possível.",
+        "Desça devagar, até os calcanhares passarem da linha do degrau.",
+        "Faça a pausa embaixo antes de subir de novo.",
+        "Repita pelo número desejado de repetições."
+      ]
+    }
+  },
+  "equipamentos": {
+    "2135": "Peso corporal"
+  }
+}

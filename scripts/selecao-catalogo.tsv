@@ -1,0 +1,174 @@
+# Curadoria do catálogo. Ferramenta de autor, não vai para o app.
+#
+# Cada linha é um exercício que entra em dados/catalogo.json. O filtro
+# automático por equipamento devolve cerca de 670 exercícios do dataset, número
+# alto demais para escolher no celular e pesado demais para guardar offline.
+# Esta lista é o recorte: o que dá para executar numa academia pequena, com
+# halteres até 10 kg, polia alta e baixa, banco ajustável, caneleira, anilha,
+# barra fixa e peso corporal, sem variantes que são a mesma coisa com outro
+# nome.
+#
+# Colunas separadas por tabulação:
+#   id     id do dataset. Permanente. Nunca reaproveitar para outro exercício.
+#   grupo  agrupamento na interface.
+#   nome   nome em português. O dataset só traz o nome em inglês.
+#   nota   ajuste de equipamento, ou diferença entre a animação e o que deve
+#          ser executado. Vazio quando não há o que ressalvar.
+#
+# Para ampliar o catálogo depois: rodar
+#   python scripts/gerar-catalogo.py --triagem
+# e escolher entre os candidatos listados em scripts/tmp/candidatos.txt.
+#
+# id	grupo	nome	nota
+
+# --- Peito ---------------------------------------------------------------
+0314	Peito	Supino inclinado com halteres
+0279	Peito	Flexão com pés elevados
+1269	Peito	Crossover em pé na polia
+0662	Peito	Flexão de braço
+0493	Peito	Flexão com mãos elevadas	Mãos no banco. Versão mais leve que a flexão no chão.
+3211	Peito	Flexão de joelhos
+1311	Peito	Flexão com pegada aberta
+0289	Peito	Supino reto com halteres
+0319	Peito	Crucifixo inclinado com halteres
+0308	Peito	Crucifixo com halteres
+0375	Peito	Pullover com haltere
+0179	Peito	Crucifixo na polia baixa
+1270	Peito	Crossover para peito superior	Polias baixas, mãos subindo à frente do corpo.
+3021	Peito	Flexão escapular	Só a escápula se move. Cotovelos permanecem estendidos.
+
+# --- Costas ---------------------------------------------------------------
+2330	Costas	Puxada alta pronada em pé	Em pé entre as polias altas, uma alça em cada mão. Não precisa de assento de puxada.
+0245	Costas	Puxada alta supinada	Sentado no banco, de frente para a polia alta, pés firmes no chão.
+0198	Costas	Puxada na polia	Sentado no banco, de frente para a polia alta, pés firmes no chão.
+0177	Costas	Puxada na polia com corda
+0238	Costas	Pulldown com braços estendidos
+0180	Costas	Remada na polia baixa
+0189	Costas	Remada unilateral curvado na polia
+0234	Costas	Remada em pé na polia
+0167	Costas	Remada alta ajoelhado na polia
+0292	Costas	Remada unilateral com haltere	Joelho e mão apoiados no banco.
+0293	Costas	Remada curvada com halteres
+0327	Costas	Remada no banco inclinado	Peito apoiado no banco inclinado.
+3541	Costas	Elevação em Y no banco inclinado
+0499	Costas	Remada invertida	Precisa de barra baixa. Dá para usar a barra da estação na altura do quadril.
+2298	Costas	Remada invertida no banco
+0652	Costas	Barra fixa pronada	Exige força de puxada já construída. Até lá, use a puxada na polia.
+1326	Costas	Barra fixa supinada	Mesma ressalva da barra fixa pronada.
+0651	Costas	Barra fixa pegada neutra	Mesma ressalva da barra fixa pronada.
+
+# --- Trapézio -------------------------------------------------------------
+0406	Trapézio	Encolhimento com halteres
+0220	Trapézio	Encolhimento na polia
+0329	Trapézio	Encolhimento no banco inclinado
+
+# --- Ombros ---------------------------------------------------------------
+0405	Ombros	Desenvolvimento sentado com halteres
+0426	Ombros	Desenvolvimento em pé com halteres
+2137	Ombros	Desenvolvimento Arnold
+0219	Ombros	Desenvolvimento na polia
+0334	Ombros	Elevação lateral
+0355	Ombros	Elevação lateral unilateral
+0178	Ombros	Elevação lateral na polia
+0310	Ombros	Elevação frontal com halteres
+0203	Ombros	Face pull na polia alta	Corda na altura do rosto, cotovelos acima da linha dos punhos.
+0233	Ombros	Remada para deltoide posterior em pé na polia
+0383	Ombros	Crucifixo inverso com halteres
+0326	Ombros	Crucifixo inverso no banco inclinado
+0437	Ombros	Remada alta com halteres
+
+# --- Bíceps ---------------------------------------------------------------
+0294	Bíceps	Rosca bíceps com halteres
+0285	Bíceps	Rosca alternada
+0297	Bíceps	Rosca concentrada
+0313	Bíceps	Rosca martelo
+0298	Bíceps	Rosca martelo cruzada
+0315	Bíceps	Rosca no banco inclinado
+0422	Bíceps	Rosca unilateral apoiado no banco inclinado
+0439	Bíceps	Rosca Zottman
+0868	Bíceps	Rosca na polia baixa
+0165	Bíceps	Rosca martelo na polia com corda
+
+# --- Tríceps --------------------------------------------------------------
+0200	Tríceps	Tríceps na polia com corda
+0201	Tríceps	Tríceps na polia com barra
+0194	Tríceps	Tríceps francês na polia com corda
+0430	Tríceps	Tríceps francês em pé com haltere
+0351	Tríceps	Tríceps testa com halteres
+0333	Tríceps	Tríceps coice com haltere
+0296	Tríceps	Supino fechado com halteres
+0129	Tríceps	Mergulho no banco	Pés no chão, joelhos flexionados. Mãos na borda do banco.
+0283	Tríceps	Flexão diamante
+0259	Tríceps	Flexão fechada
+
+# --- Antebraço ------------------------------------------------------------
+0369	Antebraço	Rosca de punho apoiada no banco
+0368	Antebraço	Rosca de punho inversa apoiada no banco
+0364	Antebraço	Rosca de punho unilateral
+0247	Antebraço	Rosca de punho na polia
+
+# --- Quadríceps -----------------------------------------------------------
+0410	Quadríceps	Agachamento búlgaro
+1760	Quadríceps	Agachamento goblet
+0413	Quadríceps	Agachamento com halteres
+0411	Quadríceps	Agachamento unilateral com haltere
+2368	Quadríceps	Afundo estático
+2812	Quadríceps	Afundo com apoio no banco
+1489	Quadríceps	Agachamento sissy	Exige joelho sem histórico de dor. Amplitude parcial no começo.
+
+# --- Posterior de coxa ----------------------------------------------------
+0795	Posterior de coxa	Flexão de joelhos em pé	Use caneleira. Uma mão apoiada na estação.
+0339	Posterior de coxa	Flexão de joelhos deitado com haltere	Haltere preso entre os pés. Caneleira funciona igual.
+0496	Posterior de coxa	Flexão nórdica com apoio no banco
+3193	Posterior de coxa	Flexão nórdica	Precisa de alguém ou de apoio firme para prender os pés.
+0730	Posterior de coxa	Deslizamento de perna unilateral	Calcanhar deslizando sobre pano ou piso liso.
+
+# --- Glúteos --------------------------------------------------------------
+0431	Glúteos	Subida no banco	Banco na altura do joelho. Suba sem impulso da perna de trás.
+0336	Glúteos	Avanço com halteres	Avanço estático, sem deslocamento. Os pés não saem do lugar.
+0381	Glúteos	Avanço para trás
+1460	Glúteos	Avanço caminhando
+1757	Glúteos	Stiff unilateral com haltere	Um haltere só. A outra mão se apoia na estação.
+1459	Glúteos	Levantamento terra romeno com halteres
+0432	Glúteos	Stiff com halteres
+0300	Glúteos	Levantamento terra com halteres
+3645	Glúteos	Elevação de quadril unilateral	Costas apoiadas no banco, que dá mais amplitude que no chão.
+3013	Glúteos	Elevação de quadril no solo
+3561	Glúteos	Elevação de quadril com marcha
+0130	Glúteos	Extensão de quadril no banco
+0196	Glúteos	Pull through na polia com corda
+0228	Glúteos	Extensão de quadril na polia
+
+# --- Panturrilha ----------------------------------------------------------
+0417	Panturrilha	Panturrilha em pé com halteres
+0409	Panturrilha	Panturrilha unilateral com haltere
+1373	Panturrilha	Panturrilha em pé sem carga
+1490	Panturrilha	Panturrilha no degrau
+1379	Panturrilha	Panturrilha sentado com haltere
+
+# --- Abdômen --------------------------------------------------------------
+2135	Abdômen	Prancha frontal	Sem anilha.
+0464	Abdômen	Prancha frontal com rotação
+0705	Abdômen	Prancha lateral
+3544	Abdômen	Prancha lateral com apoio elevado
+0175	Abdômen	Abdominal na polia ajoelhado
+0873	Abdômen	Abdominal invertido na polia
+0243	Abdômen	Rotação de tronco na polia
+0274	Abdômen	Abdominal no solo
+0872	Abdômen	Abdominal invertido
+0635	Abdômen	Abdominal oblíquo no solo
+0276	Abdômen	Dead bug
+0687	Abdômen	Russian twist
+0620	Abdômen	Elevação de pernas no banco
+0472	Abdômen	Elevação de pernas na barra fixa
+
+# --- Lombar ---------------------------------------------------------------
+0489	Lombar	Hiperextensão lombar no solo
+0488	Lombar	Hiperextensão lombar no banco
+1352	Lombar	Extensão lombar no solo
+
+# --- Quadril --------------------------------------------------------------
+0710	Quadril	Abdução de quadril deitado	Caneleira aumenta a carga.
+1774	Quadril	Prancha lateral com abdução
+3667	Quadril	Adução de quadril deitado
+0168	Quadril	Adução de quadril na polia

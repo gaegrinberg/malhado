@@ -1,0 +1,132 @@
+# Clipe do repositório de origem para cada exercício do catálogo. Ferramenta de
+# autor, lida por scripts/gerar-3d.py. Movimento próprio, em proprios.tsv, passa
+# na frente desta tabela.
+#
+# situacao: equivalente  é o mesmo exercício
+#           proximo      o clipe difere em algo, dito na nota do catálogo
+#           falta        não existe na origem, ou o que existe engana
+id	clipe	situacao	exercicio
+0314	dumbbell-incline-bench-press	equivalente	Supino inclinado com halteres
+0279	decline-push-up	equivalente	Flexão com pés elevados
+1269	cable-pec-fly	equivalente	Crossover em pé na polia
+0662	push-up	equivalente	Flexão de braço
+0493	incline-push-up	equivalente	Flexão com mãos elevadas
+3211	bodyweight-knee-push-ups	equivalente	Flexão de joelhos
+1311	wide-push-up	equivalente	Flexão com pegada aberta
+0289	dumbbell-bench-press	equivalente	Supino reto com halteres
+0319	dumbbell-incline-chest-fly	equivalente	Crucifixo inclinado com halteres
+0308	dumbbell-chest-fly	equivalente	Crucifixo com halteres
+0375	dumbbell-pullover	equivalente	Pullover com haltere
+0179	cable-low-to-high-fly	equivalente	Crucifixo na polia baixa
+1270	cable-low-to-high-fly	equivalente	Crossover para peito superior
+3021	push-up-plus	proximo	Flexão escapular
+2330	wide-grip-lat-pulldown	proximo	Puxada alta pronada em pé
+0245	narrow-pulldown	proximo	Puxada alta supinada
+0198	lat-pulldown	proximo	Puxada na polia
+0177	neutral-grip-lat-pulldown	proximo	Puxada na polia com corda
+0238	straight-arm-lat-pulldown	equivalente	Pulldown com braços estendidos
+0180	machine-seated-cable-row	equivalente	Remada na polia baixa
+0189	cable-single-arm-neutral-grip-row	proximo	Remada unilateral curvado na polia
+0234	cable-row-bar-standing-row	proximo	Remada em pé na polia
+0167	cable-rope-kneeling-face-pull	proximo	Remada alta ajoelhado na polia
+0292	dumbbell-single-arm-row	equivalente	Remada unilateral com haltere
+0293	dumbbell-row-bilateral	equivalente	Remada curvada com halteres
+0327	chest-supported-dumbbell-row	equivalente	Remada no banco inclinado
+3541	prone-y-t-raises	proximo	Elevação em Y no banco inclinado
+0499	inverted-row	equivalente	Remada invertida
+2298	inverted-row	proximo	Remada invertida no banco
+0652	pull-ups	equivalente	Barra fixa pronada
+1326	chin-ups	equivalente	Barra fixa supinada
+0651	neutral-grip-pull-up	equivalente	Barra fixa pegada neutra
+0406	dumbbell-shrug	equivalente	Encolhimento com halteres
+0220	cable-30-degree-shrug	proximo	Encolhimento na polia
+0329		falta	Encolhimento no banco inclinado
+0405	dumbbell-seated-overhead-press	equivalente	Desenvolvimento sentado com halteres
+0426	standing-dumbbell-overhead-press	equivalente	Desenvolvimento em pé com halteres
+2137	arnold-press	proximo	Desenvolvimento Arnold
+0219	cable-overhead-press	equivalente	Desenvolvimento na polia
+0334	dumbbell-lateral-raise	equivalente	Elevação lateral
+0355	leaning-single-arm-dumbbell-lateral-raise	proximo	Elevação lateral unilateral
+0178	cable-low-single-arm-lateral-raise	proximo	Elevação lateral na polia
+0310	dumbbell-front-raise	equivalente	Elevação frontal com halteres
+0203	cable-rope-face-pulls	equivalente	Face pull na polia alta
+0233	cable-rope-face-pulls	proximo	Remada para deltoide posterior em pé na polia
+0383	dumbbell-rear-delt-fly	equivalente	Crucifixo inverso com halteres
+0326	dumbbell-laying-reverse-fly	equivalente	Crucifixo inverso no banco inclinado
+0437	dumbbell-upright-row	equivalente	Remada alta com halteres
+0294	dumbbell-curl	equivalente	Rosca bíceps com halteres
+0285	dumbbell-curl	proximo	Rosca alternada
+0297	dumbbell-concentration-curl	equivalente	Rosca concentrada
+0313	dumbbell-hammer-curl	equivalente	Rosca martelo
+0298	cross-body-hammer-curl	equivalente	Rosca martelo cruzada
+0315	dumbbell-incline-curl	equivalente	Rosca no banco inclinado
+0422	dumbbell-single-arm-incline-bench-preacher-curl	equivalente	Rosca unilateral apoiado no banco inclinado
+0439	zottman-curl	equivalente	Rosca Zottman
+0868	cable-bar-curl	equivalente	Rosca na polia baixa
+0165	cable-rope-hammer-curl	equivalente	Rosca martelo na polia com corda
+0200	cable-rope-pushdown	equivalente	Tríceps na polia com corda
+0201	cable-bar-pushdown	equivalente	Tríceps na polia com barra
+0194	cable-rope-overhead-tricep-extension	equivalente	Tríceps francês na polia com corda
+0430	single-arm-tricep-extension	proximo	Tríceps francês em pé com haltere
+0351	dumbbell-skullcrusher	equivalente	Tríceps testa com halteres
+0333	dumbbell-tricep-kickback	equivalente	Tríceps coice com haltere
+0296	neutral-grip-dumbbell-bench-press	proximo	Supino fechado com halteres
+0129	bench-dips	proximo	Mergulho no banco
+0283	diamond-push-ups	equivalente	Flexão diamante
+0259	close-grip-incline-push-up	proximo	Flexão fechada
+0369	dumbbell-wrist-curl	proximo	Rosca de punho apoiada no banco
+0368	dumbbell-wrist-extension	proximo	Rosca de punho inversa apoiada no banco
+0364	dumbbell-wrist-curl	proximo	Rosca de punho unilateral
+0247	cable-wrist-curl	equivalente	Rosca de punho na polia
+0410	dumbbell-bulgarian-split-squat	equivalente	Agachamento búlgaro
+1760	dumbbell-goblet-squat	equivalente	Agachamento goblet
+0413	dumbbell-squat	equivalente	Agachamento com halteres
+0411	pistol-squat	proximo	Agachamento unilateral com haltere
+2368	split-squat-isometric-hold	proximo	Afundo estático
+2812	dumbbell-bulgarian-split-squat	proximo	Afundo com apoio no banco
+1489	sissy-squat	equivalente	Agachamento sissy
+0795		falta	Flexão de joelhos em pé
+0339	dumbbell-leg-curl	equivalente	Flexão de joelhos deitado com haltere
+0496	nordic-hamstring-curl	proximo	Flexão nórdica com apoio no banco
+3193	nordic-hamstring-curl	equivalente	Flexão nórdica
+0730	single-leg-slider-leg-curl	proximo	Deslizamento de perna unilateral
+0431	dumbbell-step-up-low	equivalente	Subida no banco
+0336	dumbbell-alternating-forward-lunge	proximo	Avanço com halteres
+0381	dumbbell-reverse-lunge	equivalente	Avanço para trás
+1460	walking-lunge	equivalente	Avanço caminhando
+1757	single-leg-dumbbell-romanian-deadlift	proximo	Stiff unilateral com haltere
+1459	dumbbell-stiff-leg-deadlift	proximo	Levantamento terra romeno com halteres
+0432	dumbbell-stiff-leg-deadlift	equivalente	Stiff com halteres
+0300	dumbbell-deadlift	equivalente	Levantamento terra com halteres
+3645	single-leg-hip-thrust	equivalente	Elevação de quadril unilateral
+3013	glute-bridge	equivalente	Elevação de quadril no solo
+3561	single-leg-glute-bridge	proximo	Elevação de quadril com marcha
+0130	reverse-hyperextension	proximo	Extensão de quadril no banco
+0196	cable-pull-through	equivalente	Pull through na polia com corda
+0228	cable-kickback	equivalente	Extensão de quadril na polia
+0417	kettlebell-calf-raise	proximo	Panturrilha em pé com halteres
+0409	dumbbell-single-leg-calf-raise	equivalente	Panturrilha unilateral com haltere
+1373	single-leg-standing-calf-raise	proximo	Panturrilha em pé sem carga
+1490	eccentric-calf-lowers	proximo	Panturrilha no degrau
+1379	seated-calf-raise	equivalente	Panturrilha sentado com haltere
+2135	front-plank-on-elbows	equivalente	Prancha frontal
+0464	front-plank-on-elbows	proximo	Prancha frontal com rotação
+0705	elbow-side-plank	equivalente	Prancha lateral
+3544	elbow-side-plank	proximo	Prancha lateral com apoio elevado
+0175	kneeling-cable-crunch	equivalente	Abdominal na polia ajoelhado
+0873	reverse-crunch	proximo	Abdominal invertido na polia
+0243	cable-wood-chopper	proximo	Rotação de tronco na polia
+0274	crunches	equivalente	Abdominal no solo
+0872	reverse-crunch	equivalente	Abdominal invertido
+0635	bicycle-crunches	proximo	Abdominal oblíquo no solo
+0276	dead-bug	equivalente	Dead bug
+0687	bodyweight-russian-twist	equivalente	Russian twist
+0620	lying-straight-leg-raise	proximo	Elevação de pernas no banco
+0472	hanging-leg-raise	equivalente	Elevação de pernas na barra fixa
+0489	supermans	equivalente	Hiperextensão lombar no solo
+0488	back-extension	equivalente	Hiperextensão lombar no banco
+1352	prone-press-up-spinal-extension	proximo	Extensão lombar no solo
+0710	bodyweight-hip-abduction	equivalente	Abdução de quadril deitado
+1774	side-plank-lateral-raise	proximo	Prancha lateral com abdução
+3667		falta	Adução de quadril deitado
+0168		falta	Adução de quadril na polia

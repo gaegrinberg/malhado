@@ -1,0 +1,54 @@
+{
+ "_leia": "Os três treinos de fábrica. Usados para montar o estado inicial na primeira abertura e para restaurar o padrão depois que o editor existir. Desde a etapa 3 o app le daqui, em vez da constante TREINOS que existia em app.js. exId aponta para dados/catalogo.json. descanso em segundos.",
+ "versao": 1,
+ "config": {
+  "metaSemanal": 3
+ },
+ "treinos": [
+  {
+   "id": "t_a",
+   "nome": "A",
+   "foco": "Empurrar e quadríceps",
+   "cardio": "10 minutos de esteira, inclinação 8 a 10 por cento, velocidade entre 5 e 6 km/h. Sem corrida.",
+   "itens": [
+    { "exId": "0431", "series": 3, "reps": "10 por perna", "descanso": 90, "obs": "Banco na altura do joelho. Suba sem impulso da perna de trás." },
+    { "exId": "0314", "series": 3, "reps": "8 a 12", "descanso": 90, "obs": "Banco a 30 graus. Encerre com 1 a 2 repetições na reserva. Quando 10 kg render 12 limpas nas três séries, migre para flexão com pés elevados." },
+    { "exId": "0336", "series": 2, "reps": "10 por perna", "descanso": 75, "obs": "Avanço estático, sem deslocamento. Variável de corte: se a sessão passar de 60 minutos, remova este exercício antes de qualquer outro." },
+    { "exId": "0405", "series": 3, "reps": "8 a 12", "descanso": 60, "obs": "Bi-set com elevação lateral." },
+    { "exId": "0334", "series": 3, "reps": "12 a 15", "descanso": 45, "obs": "Bi-set com desenvolvimento. 4 a 6 kg é carga suficiente." },
+    { "exId": "0200", "series": 3, "reps": "12 a 15", "descanso": 45, "obs": "Pode levar à falha na última série." },
+    { "exId": "2135", "series": 2, "reps": "30 a 45s", "descanso": 30, "obs": "Finalizador. Sem anilha." }
+   ]
+  },
+  {
+   "id": "t_b",
+   "nome": "B",
+   "foco": "Puxar e posterior de coxa",
+   "cardio": "12 minutos intervalados por inclinação. Após 2 minutos de transição, alterne 1 minuto a 12 a 15 por cento de inclinação com 1,5 minuto a 4 por cento, repetindo 4 vezes.",
+   "itens": [
+    { "exId": "1757", "series": 3, "reps": "10 por perna", "descanso": 90, "obs": "Mão livre apoiada na estação. Coluna neutra." },
+    { "exId": "2330", "series": 3, "reps": "8 a 12", "descanso": 90, "obs": "Principal exercício de dorsal enquanto a barra fixa estiver fora de alcance." },
+    { "exId": "0180", "series": 3, "reps": "10 a 12", "descanso": 75, "obs": "Alternativa: remada unilateral com haltere, joelho apoiado no banco." },
+    { "exId": "3645", "series": 3, "reps": "12 por perna", "descanso": 75, "obs": "Costas apoiadas no banco, que dá mais amplitude que no chão. Pausa de 2s no topo." },
+    { "exId": "0203", "series": 3, "reps": "15", "descanso": 45, "obs": "Bi-set com rosca bíceps." },
+    { "exId": "0294", "series": 3, "reps": "10 a 12", "descanso": 45, "obs": "Bi-set com face pull. Pode ser feito na polia baixa." },
+    { "exId": "0705", "series": 2, "reps": "25 a 30s por lado", "descanso": 30, "obs": "Finalizador." }
+   ]
+  },
+  {
+   "id": "t_c",
+   "nome": "C",
+   "foco": "Unilateral, amplitude e volume complementar",
+   "cardio": "12 minutos de esteira, inclinação 6 a 8 por cento, ritmo constante e conversável.",
+   "itens": [
+    { "exId": "0410", "series": 3, "reps": "8 a 10 por perna", "descanso": 90, "obs": "Pé traseiro no banco. Comece sem carga nas semanas 1 e 2." },
+    { "exId": "0245", "series": 3, "reps": "8 a 12", "descanso": 90, "obs": "Substitui a barra fixa enquanto ela estiver fora de alcance." },
+    { "exId": "0279", "series": 3, "reps": "8 a 15", "descanso": 75, "obs": "Acima de 15 repetições, use mochila com anilhas." },
+    { "exId": "1269", "series": 2, "reps": "12 a 15", "descanso": 60, "obs": "Segunda variável de corte se a sessão estourar o tempo." },
+    { "exId": "0795", "series": 3, "reps": "12 a 15 por perna", "descanso": 60, "obs": "Com caneleira. Único trabalho isolado de posterior disponível." },
+    { "exId": "0417", "series": 3, "reps": "15 a 20", "descanso": 45, "obs": "Bi-set com abdominal. Pausa de 2s na posição alongada." },
+    { "exId": "0175", "series": 2, "reps": "12 a 15", "descanso": 45, "obs": "Bi-set com panturrilha. Alternativa: dead bug 2 x 10 por lado." }
+   ]
+  }
+ ]
+}
