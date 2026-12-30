@@ -56,10 +56,10 @@
      de tinta no lugar do fio de cabelo. -->
 <section id="secaoBackup" class="hidden">
   <div class="backup-aviso">
-    <div class="lbl">Backup</div>
+    <div class="lbl" id="backupTitulo"></div>
     <div class="txt" id="backupTexto"></div>
     <div class="btn-row">
-      <button class="btn" id="btnBackupAgora" type="button">Exportar agora</button>
+      <button class="btn forte" id="btnBackupAgora" type="button">Exportar agora</button>
       <button class="btn" id="btnBackupDepois" type="button">Depois</button>
     </div>
   </div>
@@ -84,9 +84,14 @@
       <!-- Os botoes sao gerados por app.js a partir dos treinos salvos, para o
            editor da etapa 5 poder criar treinos alem de A, B e C. -->
       <div class="picker" id="picker"></div>
+      <!-- O que vem depois do ultimo treino concluido. Some quando ha sessao. -->
+      <div class="sequencia hidden" id="sequencia">
+        <div class="sequencia-nome" id="sequenciaNome"></div>
+        <div class="meta" id="sequenciaTexto"></div>
+      </div>
       <div class="weekbar">
         <div class="track"><div class="fill" id="weekFill"></div></div>
-        <div class="meta" id="weekCount">0 de 3</div>
+        <div class="meta" id="weekCount">0 de 3 na semana</div>
       </div>
       <div class="msg" id="msgTreino"></div>
     </div>
@@ -99,7 +104,7 @@
       <div class="lbl">Sessão sem concluir</div>
       <div class="txt" id="pendenteTexto"></div>
       <div class="btn-row">
-        <button class="btn" id="btnPendenteConcluir" type="button">Concluir</button>
+        <button class="btn forte" id="btnPendenteConcluir" type="button">Concluir</button>
         <button class="btn" id="btnPendenteAbrir" type="button">Abrir</button>
       </div>
     </div>
@@ -150,8 +155,8 @@
            dias" mas nao "o que fiz em agosto". O titulo e o mes exibido. -->
       <div class="cal-topo">
         <h2 id="calTitulo"></h2>
-        <button class="cal-nav" id="calAnterior" type="button" aria-label="Mês anterior">&lsaquo;</button>
-        <button class="cal-nav" id="calProximo" type="button" aria-label="Mês seguinte">&rsaquo;</button>
+        <button class="cal-nav" id="calAnterior" type="button" aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <button class="cal-nav" id="calProximo" type="button" aria-label="Mês seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
       </div>
       <table class="cal" id="cal"></table>
       <div class="legend" id="legendaCal"></div>
@@ -199,7 +204,7 @@
      busca perderia o foco a cada tecla digitada. -->
 <div class="painel hidden" id="pnCatalogo">
   <div class="cat-filtros">
-    <input id="buscaCat" type="search" autocomplete="off" placeholder="Buscar por nome, músculo ou equipamento">
+    <input id="buscaCat" type="search" autocomplete="off" placeholder="Nome, músculo ou equipamento">
     <div class="btn-row">
       <select id="filtroGrupoCat" aria-label="Filtrar por grupo muscular"></select>
       <select id="filtroEquipCat" aria-label="Filtrar por equipamento"></select>
@@ -219,13 +224,9 @@
       <!-- Quando foi o ultimo backup e quantas sessoes existem desde ele. E a
            mesma conta que decide se a faixa de aviso aparece la em cima. -->
       <div class="meta" id="statusBackup" style="margin-bottom:12px"></div>
-      <div class="btn-row" style="margin-bottom:8px">
+      <div class="btn-row">
         <button class="btn" id="btnExport" type="button">Exportar JSON</button>
         <button class="btn" id="btnImport" type="button">Importar JSON</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn danger" id="btnResetSemana" type="button">Resetar semana</button>
-        <button class="btn danger" id="btnApagar" type="button">Apagar tudo</button>
       </div>
 
       <div id="painelExport" class="hidden" style="margin-top:12px">
@@ -255,6 +256,11 @@
         os dados do site apaga tudo. Exportar é o único backup: o app registra como backup
         copiar, baixar ou enviar o arquivo, sem ter como saber onde ele foi parar depois.
         Para levar o histórico a outro aparelho, envie o arquivo e use Importar JSON lá.
+      </div>
+
+      <div class="btn-row zona-perigo">
+        <button class="btn danger" id="btnResetSemana" type="button">Resetar semana</button>
+        <button class="btn danger" id="btnApagar" type="button">Apagar tudo</button>
       </div>
     </div>
   </section>
@@ -360,7 +366,7 @@
       <button class="camada-fechar" id="btnFecharSeletor" type="button">Fechar</button>
     </div>
     <div class="camada-filtros">
-      <input id="buscaEx" type="search" autocomplete="off" placeholder="Buscar por nome, músculo ou equipamento">
+      <input id="buscaEx" type="search" autocomplete="off" placeholder="Nome, músculo ou equipamento">
       <div class="btn-row">
         <select id="filtroGrupo" aria-label="Filtrar por grupo muscular"></select>
         <select id="filtroEquip" aria-label="Filtrar por equipamento"></select>

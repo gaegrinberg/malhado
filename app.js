@@ -286,7 +286,8 @@ function carregar(){
     if(sessoesDescartadas){
       const n = sessoesDescartadas;
       gravacaoBloqueada = !guardarCopiaIlegivel(bruto);
-      mensagemInicial = n + " sessão(ões) com data inválida não foram carregadas. " + (gravacaoBloqueada
+      mensagemInicial = (n === 1 ? "1 sessão com data inválida não foi carregada. "
+                                 : n + " sessões com data inválida não foram carregadas. ") + (gravacaoBloqueada
         ? "Nada foi apagado, e nada será gravado até você importar um backup."
         : "O texto original foi guardado e está na aba App, em Importar JSON.");
     }
@@ -309,8 +310,8 @@ function carregar(){
         }
         state = migrarV1(v1);
         salvar();
-        mensagemInicial = "Histórico migrado para o modelo novo: " + state.sessoes.length +
-                          " sessão(ões). O registro antigo continua guardado como backup.";
+        mensagemInicial = "Histórico migrado para o modelo novo: " + sessoesTexto(state.sessoes.length) +
+                          ". O registro antigo continua guardado como backup.";
         return;
       }
     }catch(e){
@@ -538,6 +539,7 @@ function renderCabecalho(){
    porque a etapa 5 permite criar e renomear treinos. */
 function renderPicker(){
   const s = sessaoAtual();
+  const seq = s ? null : sequencia();
   const box = $("picker");
   box.innerHTML = "";
   state.treinos.forEach(t => {
@@ -545,10 +547,38 @@ function renderPicker(){
     b.type = "button";
     b.textContent = t.nome;
     b.setAttribute("aria-pressed", String(!!s && s.treinoId === t.id));
+    if(seq && seq.proximo === t) b.classList.add("proximo");
     b.addEventListener("click", () => selecionarTreino(t.id));
     box.appendChild(b);
   });
+  renderSequencia(seq);
   if(!state.treinos.length) aviso("treino", erroCarga || "Nenhum treino cadastrado.");
+}
+
+/* O último treino concluído e o que vem depois dele na ordem da aba Treinos.
+   Treino apagado não tem lugar na ordem, e com um treino só não há sequência:
+   nos dois casos "proximo" é null. Devolve null sem nada concluído. */
+function sequencia(){
+  const ultima = state.sessoes.filter(s => s.concluida)
+    .sort((a,b) => a.data === b.data ? b.criadaEm - a.criadaEm : (a.data < b.data ? 1 : -1))[0];
+  if(!ultima) return null;
+  const i = state.treinos.findIndex(t => t.id === ultima.treinoId);
+  return {
+    data: ultima.data,
+    ultimo: i === -1 ? null : state.treinos[i],
+    proximo: i === -1 || state.treinos.length < 2 ? null : state.treinos[(i + 1) % state.treinos.length]
+  };
+}
+
+/* Antes de escolher o treino a aba Hoje era três letras e uma tela vazia. O
+   app só informa a ordem, não escolhe: a sessão continua nascendo do toque. */
+function renderSequencia(seq){
+  $("sequencia").classList.toggle("hidden", !seq || !seq.ultimo);
+  if(!seq || !seq.ultimo) return;
+  const ultimo = "O último foi o " + seq.ultimo.nome + ", " + dataComDia(seq.data) + ".";
+  const p = seq.proximo;
+  $("sequenciaNome").textContent = p ? "Na sequência, treino " + p.nome : "";
+  $("sequenciaTexto").textContent = (p && p.foco ? p.foco + ". " : "") + ultimo;
 }
 
 /* Aviso da sessão de outro dia que ficou sem concluir. */
@@ -566,7 +596,7 @@ function renderPendente(){
 function renderSemana(){
   const meta = state.config.metaSemanal || 3;
   const n = concluidasNaSemana().length;
-  $("weekCount").textContent = n + " de " + meta;
+  $("weekCount").textContent = n + " de " + meta + " na semana";
   $("weekFill").style.width = Math.min(100, (n/meta)*100) + "%";
 }
 
@@ -1023,8 +1053,9 @@ function linhaSessao(s){
 
   linha.querySelector(".sess-data").textContent = dataComDia(s.data);
   linha.querySelector(".sess-sub").textContent =
-    [s.peso ? s.peso + " kg" : "", s.concluida ? "Concluída" : "Em andamento"]
-      .filter(x => x).join(". ") + ".";
+    /* Só a exceção é escrita: "Concluída" se repetiria em todas as linhas. */
+    [s.peso ? s.peso + " kg" : "", s.concluida ? "" : "Em andamento"]
+      .filter(x => x).join(". ");
   linha.querySelector(".sess-num").textContent = placar.total ? placar.feitos + "/" + placar.total : "";
   return linha;
 }
@@ -1329,7 +1360,13 @@ async function ligarAnimacao(ex, anim, box, palco, legenda){
     formas.appendChild(b);
     return { b, e };
   });
-  if(erros.length) controles.appendChild(formas);
+  if(erros.length){
+    const rotulo = document.createElement("div");
+    rotulo.className = "anim-rotulo";
+    rotulo.textContent = "Forma certa e erros comuns";
+    controles.appendChild(rotulo);
+    controles.appendChild(formas);
+  }
   box.appendChild(controles);
 
   function atualizar(){
@@ -1843,26 +1880,25 @@ function botao(rotulo, classe, desativado, acao, perigo){
   return b;
 }
 
+/* Título e lista direto sobre o papel, sem a caixa de bloco(). */
+function grupo(titulo){
+  const box = document.createElement("div");
+  box.className = "grupo";
+  if(titulo){
+    const h = document.createElement("h3");
+    h.textContent = titulo;
+    box.appendChild(h);
+  }
+  return box;
+}
+
 /* ---- Tela de lista ---- */
 function telaListaTreinos(corpo){
   $("editorTitulo").textContent = "Treinos";
-  $("editorSub").textContent = state.treinos.length + " treino(s). Toque em um para editar.";
+  $("editorSub").textContent = plural(state.treinos.length, "treino", "treinos") + ". Toque em um para editar.";
   $("btnVoltarEditor").classList.add("hidden");
 
-  const meta = bloco("Meta semanal");
-  meta.appendChild(campoTexto({
-    chave:"meta", rotulo:"Sessões concluídas por semana", tipo:"number", modo:"numeric",
-    valor:String(state.config.metaSemanal || 3),
-    dica:"Entre 1 e 7. É o número que a barra de progresso persegue.",
-    aoDigitar:v => {
-      const n = Number(v);
-      if(n >= 1 && n <= 7){ state.config.metaSemanal = Math.round(n); salvar(); }
-    },
-    aoSair:() => String(state.config.metaSemanal)
-  }));
-  corpo.appendChild(meta);
-
-  const lista = bloco("Treinos");
+  const lista = grupo();
   state.treinos.forEach(t => {
     const b = document.createElement("button");
     b.type = "button";
@@ -1870,7 +1906,7 @@ function telaListaTreinos(corpo){
     b.innerHTML = '<div class="linha-nome"></div><div class="linha-sub"></div>';
     b.querySelector(".linha-nome").textContent = "Treino " + t.nome;
     b.querySelector(".linha-sub").textContent =
-      (t.foco ? t.foco + ". " : "") + t.itens.length + " exercício(s).";
+      (t.foco ? t.foco + ". " : "") + plural(t.itens.length, "exercício", "exercícios") + ".";
     b.addEventListener("click", () => irParaTreino(t.id));
     lista.appendChild(b);
   });
@@ -1887,6 +1923,20 @@ function telaListaTreinos(corpo){
   novo.textContent = "Criar treino";
   novo.addEventListener("click", criarTreino);
   corpo.appendChild(novo);
+
+  /* Por último: a meta se define uma vez, a lista se abre sempre. */
+  const meta = bloco();
+  meta.appendChild(campoTexto({
+    chave:"meta", rotulo:"Meta semanal", tipo:"number", modo:"numeric",
+    valor:String(state.config.metaSemanal || 3),
+    dica:"Sessões concluídas por semana, de 1 a 7.",
+    aoDigitar:v => {
+      const n = Number(v);
+      if(n >= 1 && n <= 7){ state.config.metaSemanal = Math.round(n); salvar(); }
+    },
+    aoSair:() => String(state.config.metaSemanal)
+  }));
+  corpo.appendChild(meta);
 }
 
 /* Nome do treino novo é a primeira letra livre, para o seletor continuar
@@ -1910,7 +1960,7 @@ function criarTreino(){
 /* ---- Tela de um treino ---- */
 function telaTreino(corpo, t){
   $("editorTitulo").textContent = "Treino " + t.nome;
-  $("editorSub").textContent = t.itens.length + " exercício(s).";
+  $("editorSub").textContent = plural(t.itens.length, "exercício", "exercícios") + ".";
   $("btnVoltarEditor").classList.remove("hidden");
 
   const ident = bloco("Identificação");
@@ -1941,7 +1991,7 @@ function telaTreino(corpo, t){
   }));
   corpo.appendChild(ident);
 
-  const exs = bloco("Exercícios");
+  const exs = grupo("Exercícios");
   t.itens.forEach((item, i) => exs.appendChild(itemEditor(t, item, i)));
   if(!t.itens.length){
     const p = document.createElement("p");
@@ -2100,7 +2150,8 @@ function removerItem(t, item){
 function apagarTreino(t){
   if(state.treinos.length <= 1) return;
   const n = state.sessoes.filter(x => x.treinoId === t.id).length;
-  const nota = n ? " As " + n + " sessão(ões) registradas com ele continuam no histórico." : "";
+  const nota = !n ? "" : n === 1 ? " A sessão registrada com ele continua no histórico."
+                        : " As " + n + " sessões registradas com ele continuam no histórico.";
   if(!confirm("Apagar o treino " + t.nome + "?" + nota)) return;
   state.treinos = state.treinos.filter(x => x.id !== t.id);
   const atual = sessaoAtual();
@@ -2172,8 +2223,8 @@ function montarFiltros(selGrupo, selEquip){
     if(ex.grupo && grupos.indexOf(ex.grupo) === -1) grupos.push(ex.grupo);
     if(ex.equipamento && equipamentos.indexOf(ex.equipamento) === -1) equipamentos.push(ex.equipamento);
   });
-  preencherSelect(selGrupo, "Todos os grupos", grupos.sort(comparaTexto));
-  preencherSelect(selEquip, "Todo equipamento", equipamentos.sort(comparaTexto));
+  preencherSelect(selGrupo, "Grupo", grupos.sort(comparaTexto));
+  preencherSelect(selEquip, "Equipamento", equipamentos.sort(comparaTexto));
 }
 
 function comparaTexto(a, b){
@@ -2677,8 +2728,12 @@ function adiarAvisoBackup(){
   renderBackup();
 }
 
+function plural(n, um, varios){
+  return n + " " + (n === 1 ? um : varios);
+}
+
 function sessoesTexto(n){
-  return n === 1 ? "1 sessão" : n + " sessões";
+  return plural(n, "sessão", "sessões");
 }
 
 /* Duas saídas para a mesma conta: a linha permanente no cartão Dados, que
@@ -2689,7 +2744,9 @@ function renderBackup(){
   $("statusBackup").textContent = textoStatusBackup(n);
   const mostrar = n >= LIMITE_BACKUP && backup.adiadoAte !== hojeISO();
   $("secaoBackup").classList.toggle("hidden", !mostrar);
-  if(mostrar) $("backupTexto").textContent = textoAvisoBackup(n);
+  if(!mostrar) return;
+  $("backupTitulo").textContent = sessoesTexto(n) + " sem backup";
+  $("backupTexto").textContent = textoAvisoBackup();
 }
 
 function dataDoBackup(){
@@ -2705,12 +2762,10 @@ function textoStatusBackup(n){
          (n ? sessoesTexto(n) + " desde então." : "nada registrado desde então.");
 }
 
-const RISCO_BACKUP = " O registro existe só neste aparelho, e exportar é o que " +
-                     "faz ele sobreviver a uma limpeza de dados ou a uma troca de celular.";
-
-function textoAvisoBackup(n){
-  if(!backup.em) return sessoesTexto(n) + " no histórico e nenhum backup neste aparelho." + RISCO_BACKUP;
-  return sessoesTexto(n) + " desde o último backup, em " + dataDoBackup() + "." + RISCO_BACKUP;
+/* Curto porque a faixa aparece nas cinco abas. */
+function textoAvisoBackup(){
+  return (backup.em ? "O último foi em " + dataDoBackup() + ". O que veio depois" : "O histórico") +
+         " só existe neste aparelho.";
 }
 
 /* ---- Enviar o arquivo para outro aparelho ----
@@ -2955,9 +3010,9 @@ function aplicarImportacao(texto){
   registrarBackup();
   renderTudo();
   $("painelImport").classList.add("hidden");
-  aviso("dados", "Importado: " + state.sessoes.length + " sessões" +
+  aviso("dados", "Importado: " + sessoesTexto(state.sessoes.length) +
                  (ehV1 ? ", convertidas da versão 1." : ".") +
-                 (recusadas ? " " + recusadas + " com data inválida ficaram de fora." : ""));
+                 (recusadas ? " " + recusadas + " com data inválida " + (recusadas === 1 ? "ficou" : "ficaram") + " de fora." : ""));
 }
 
 $("btnImportColado").addEventListener("click", () => aplicarImportacao($("txtImport").value));
@@ -2978,7 +3033,8 @@ $("fileInput").addEventListener("change", ev => {
 $("btnBackupAgora").addEventListener("click", () => {
   irParaAba("app");
   abrirPainelExport();
-  $("secaoDados").scrollIntoView({ behavior:"smooth", block:"start" });
+  const parado = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  $("secaoDados").scrollIntoView({ behavior: parado ? "auto" : "smooth", block:"start" });
 });
 $("btnBackupDepois").addEventListener("click", adiarAvisoBackup);
 
@@ -2988,7 +3044,7 @@ $("btnResetSemana").addEventListener("click", () => {
   const fim = somaDias(ini, 7);
   const alvo = state.sessoes.filter(s => { const d = deISO(s.data); return d >= ini && d < fim; });
   if(alvo.length === 0){ aviso("dados", "Não há sessões nesta semana."); return; }
-  if(!confirm("Apagar " + alvo.length + " sessão(ões) da semana atual? Esta ação não pode ser desfeita.")) return;
+  if(!confirm("Apagar " + sessoesTexto(alvo.length) + " da semana atual? Esta ação não pode ser desfeita.")) return;
   const ids = alvo.map(s => s.id);
   state.sessoes = state.sessoes.filter(s => ids.indexOf(s.id) === -1);
   if(ids.indexOf(state.atual) !== -1) state.atual = null;

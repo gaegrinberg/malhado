@@ -178,3 +178,19 @@ test("descanso parado antes da trava de tela chegar não deixa a tela presa", as
   await new Promise(r => setImmediate(r));
   assert.equal(soltas, 1);
 });
+
+test("na sequência vem o treino depois do último concluído", async () => {
+  const feita = (id, treinoId, data) => sessao({ id, treinoId, data, concluida: true });
+  const { js } = await abrir({ guardado: estado([
+    feita("1", "t_c", "2026-09-01"), feita("2", "t_a", "2026-09-03"),
+    sessao({ id: "3", treinoId: "t_b", data: "2026-09-05", concluida: false })
+  ]) });
+  assert.equal(js("sequencia().proximo.id"), "t_b");
+  js('state.sessoes[1].treinoId = "t_c"');
+  assert.equal(js("sequencia().proximo.id"), "t_a");
+  js('state.sessoes[1].treinoId = "t_apagado"');
+  assert.equal(js("sequencia().ultimo"), null);
+  assert.equal(js("sequencia().proximo"), null);
+  js("state.sessoes = []");
+  assert.equal(js("sequencia()"), null);
+});

@@ -64,6 +64,8 @@ No ar o app fica numa subpasta, então todo caminho é relativo.
 - **Sessão de outro dia não reabre,** para o treino de hoje não ser gravado por
   cima. `sessaoEmCurso()` decide, na abertura e ao voltar para a tela. A que
   ficou sem concluir nos últimos sete dias aparece num aviso na aba Hoje.
+- **Na sequência:** sem sessão aberta, a aba Hoje mostra o treino que vem depois do
+  último concluído, na ordem da aba Treinos. Só informa: quem escolhe é o toque.
 - **Dado que não abre nunca é sobrescrito.** O texto original vai para
   `treino_v2_ilegivel`; se a cópia falhar, o app para de gravar.
 - **Armazenamento protegido:** `protegerDados()` pede ao navegador para não
@@ -145,7 +147,14 @@ No ar o app fica numa subpasta, então todo caminho é relativo.
 
 ## 8. Visual e texto
 
-- Creme, tinta e laranja, nos tokens de `styles.css`. Preto é superfície.
+- Creme, tinta e laranja, nos tokens de `styles.css`. Preto é superfície, e botão
+  só na ação principal de um aviso (`.btn.forte`).
+- Sete tamanhos de letra, nos tokens `--t-*`, nenhum abaixo de 12 px. Título de
+  cartão tem um estilo só, sem caixa alta.
+- Raio por papel: cartão 20, linha de lista 14, campo 12. Lista vai direto sobre o
+  papel, com `grupo()`, e nunca dentro de `bloco()`.
+- Todo botão responde ao toque com `:active`. Só camada e cronômetro têm animação
+  de entrada, e `prefers-reduced-motion` tira o deslocamento.
 - **Laranja quer dizer "está marcado".** Exceção: o rótulo da barra de abas.
   Texto sobre laranja é tinta. `--rosado` só existe na marca.
 - O vermelho dentro da animação marca músculo ou lugar do erro, e só ali.
