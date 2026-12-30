@@ -16,6 +16,8 @@ const CHAVE_V1 = "treino_v1";     /* Versão 1. Preservada como backup, nunca ap
 /* Quando foi a última exportação. Chave própria, e não um campo dentro de
    treino_v2: é fato deste aparelho e não do treino. Ver a seção 12. */
 const CHAVE_BACKUP = "treino_backup";
+/* Cópia do texto de treino_v2 quando ele não pôde ser lido por inteiro. */
+const CHAVE_ILEGIVEL = "treino_v2_ilegivel";
 
 /* Tradução das chaves de histórico da versão 1 para os ids do catálogo. É
    histórica: não altere, ou o histórico da versão 1 passa a ser atribuído ao
@@ -92,6 +94,11 @@ function nomeExercicio(exId){
    ========================================================================== */
 let state = estadoVazio();
 let mensagemInicial = "";
+/* Ligado quando há dado no aparelho que o app não conseguiu ler nem copiar.
+   Gravar por cima apagaria o que ainda dá para recuperar. */
+let gravacaoBloqueada = false;
+/* Quantas sessões a última chamada de lerSessoes() recusou. */
+let sessoesDescartadas = 0;
 
 function estadoVazio(){
   return { version:2, config:{ metaSemanal:3 }, treinos:[], exerciciosCustom:{}, sessoes:[], atual:null };
@@ -105,26 +112,56 @@ function normalizar(dados){
     s.config.metaSemanal = padrao.config.metaSemanal;
   }
   if(padrao) s.treinos = normalizarTreinos(padrao.treinos);
+  sessoesDescartadas = 0;
   if(!dados || typeof dados !== "object") return s;
-  if(dados.config && typeof dados.config.metaSemanal === "number") s.config.metaSemanal = dados.config.metaSemanal;
-  if(Array.isArray(dados.treinos) && dados.treinos.length) s.treinos = normalizarTreinos(dados.treinos);
+  if(dados.config && typeof dados.config.metaSemanal === "number"){
+    s.config.metaSemanal = inteiro(dados.config.metaSemanal, 1, 7, 3);
+  }
+  if(Array.isArray(dados.treinos)){
+    const treinos = normalizarTreinos(dados.treinos);
+    if(treinos.length) s.treinos = treinos;
+  }
   if(dados.exerciciosCustom && typeof dados.exerciciosCustom === "object") s.exerciciosCustom = dados.exerciciosCustom;
-  if(Array.isArray(dados.sessoes)) s.sessoes = dados.sessoes.filter(x => x && x.data).map(normalizarSessao);
-  s.atual = dados.atual || null;
+  if(Array.isArray(dados.sessoes)) s.sessoes = lerSessoes(dados.sessoes);
+  s.atual = comoTexto(dados.atual) || null;
   if(s.atual && !s.sessoes.some(x => x.id === s.atual)) s.atual = null;
   return s;
 }
 
+/* Sessão sem data válida não tem lugar no calendário nem na ordem do
+   histórico, e uma só delas impediria o app de abrir. Fica de fora e é
+   contada, para quem chamou poder avisar. */
+function lerSessoes(lista){
+  const boas = lista.filter(x => x && typeof x === "object" && dataValida(x.data));
+  sessoesDescartadas = lista.length - boas.length;
+  return boas.map(normalizarSessao);
+}
+
+/* "AAAA-MM-DD" de um dia que existe: 2026-02-31 não passa. */
+function dataValida(v){
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && isoDe(deISO(v)) === v;
+}
+
 function normalizarSessao(x){
+  const entradas = {};
+  const origem = (x.entradas && typeof x.entradas === "object") ? x.entradas : {};
+  Object.keys(origem).forEach(k => {
+    const e = origem[k];
+    if(!e || typeof e !== "object") return;
+    entradas[k] = Object.assign({}, e, {
+      feito: !!e.feito, carga: comoTexto(e.carga), reps: comoTexto(e.reps)
+    });
+  });
   return {
-    id: x.id || novoId(),
+    id: comoTexto(x.id) || novoId(),
     data: x.data,
-    treinoId: x.treinoId || null,
+    treinoId: comoTexto(x.treinoId) || null,
     concluida: !!x.concluida,
     concluidaEm: x.concluidaEm || null,
-    peso: x.peso || "",
-    criadaEm: x.criadaEm || 0,
-    entradas: (x.entradas && typeof x.entradas === "object") ? x.entradas : {}
+    planejado: Array.isArray(x.planejado) ? x.planejado.map(String) : null,
+    peso: comoTexto(x.peso),
+    criadaEm: Number(x.criadaEm) || 0,
+    entradas: entradas
   };
 }
 
@@ -185,42 +222,75 @@ function inteiro(v, min, max, reserva){
 function migrarV1(v1){
   const s = normalizar(null);
   const sessoes = Array.isArray(v1.sessoes) ? v1.sessoes : [];
-  s.sessoes = sessoes.filter(x => x && x.data).map(sv => {
+  s.sessoes = lerSessoes(sessoes.map(sv => {
+    if(!sv || typeof sv !== "object") return null;
     const entradas = {};
     Object.keys(sv.entradas || {}).forEach(k => {
       entradas[MAPA_V1[k] || k] = sv.entradas[k];
     });
-    return normalizarSessao({
+    return {
       id: sv.id, data: sv.data, treinoId: treinoIdDaLetra(sv.treino),
       concluida: sv.concluida, concluidaEm: sv.concluidaEm, peso: sv.peso,
       criadaEm: sv.criadaEm, entradas: entradas
-    });
-  });
-  s.atual = v1.atual || null;
+    };
+  }));
+  s.atual = comoTexto(v1.atual) || null;
   if(s.atual && !s.sessoes.some(x => x.id === s.atual)) s.atual = null;
   return s;
 }
 
+/* Guarda o texto original antes que a próxima gravação passe por cima. Uma
+   cópia anterior diferente não é substituída. Devolve se deu certo. */
+function guardarCopiaIlegivel(texto){
+  try{
+    const anterior = localStorage.getItem(CHAVE_ILEGIVEL);
+    const chave = (anterior === null || anterior === texto)
+      ? CHAVE_ILEGIVEL : CHAVE_ILEGIVEL + "_" + Date.now();
+    localStorage.setItem(chave, texto);
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
 function carregar(){
   let bruto = null;
+  gravacaoBloqueada = false;
   try{
     bruto = localStorage.getItem(CHAVE);
   }catch(e){
-    /* localStorage bloqueado. Segue com estado padrão e sem persistência. */
-    mensagemInicial = "Não foi possível ler os dados salvos neste navegador.";
+    /* localStorage bloqueado. Segue com estado padrão e sem persistência: se a
+       leitura falhou mas a gravação funcionar, gravar apagaria o histórico. */
+    gravacaoBloqueada = true;
+    state = normalizar(null);
+    mensagemInicial = "Não foi possível ler os dados salvos neste navegador. Nada será gravado até o app ser reaberto.";
+    return;
   }
 
   if(bruto){
     try{
-      state = normalizar(JSON.parse(bruto));
-      return;
+      const dados = JSON.parse(bruto);
+      if(!dados || typeof dados !== "object") throw new Error("treino_v2 não é um objeto");
+      state = normalizar(dados);
     }catch(e){
-      /* JSON corrompido. Não sobrescreve o que está gravado, para o usuário
-         ainda conseguir recuperar o texto à mão se quiser. */
+      /* JSON corrompido. O primeiro toque num treino já grava por cima, então
+         o texto original vai antes para uma chave própria. Se nem isso couber,
+         o app para de gravar. */
       state = normalizar(null);
-      mensagemInicial = "Os dados salvos estão ilegíveis e não foram carregados. Nada foi apagado.";
+      gravacaoBloqueada = !guardarCopiaIlegivel(bruto);
+      mensagemInicial = "Os dados salvos estão ilegíveis e não foram carregados. " + (gravacaoBloqueada
+        ? "Nada foi apagado, e nada será gravado até você importar um backup."
+        : "O texto original foi guardado e está na aba App, em Importar JSON.");
       return;
     }
+    if(sessoesDescartadas){
+      const n = sessoesDescartadas;
+      gravacaoBloqueada = !guardarCopiaIlegivel(bruto);
+      mensagemInicial = n + " sessão(ões) com data inválida não foram carregadas. " + (gravacaoBloqueada
+        ? "Nada foi apagado, e nada será gravado até você importar um backup."
+        : "O texto original foi guardado e está na aba App, em Importar JSON.");
+    }
+    return;
   }
 
   /* Sem versão 2 gravada. Tenta migrar a versão 1 antes de começar do zero. */
@@ -255,6 +325,12 @@ function carregar(){
 }
 
 function salvar(){
+  if(gravacaoBloqueada){
+    const texto = "Nada está sendo gravado, para não apagar os dados que não puderam ser lidos.";
+    aviso("dados", texto);
+    aviso("treino", texto);
+    return;
+  }
   try{
     localStorage.setItem(CHAVE, JSON.stringify(state));
   }catch(e){
@@ -316,6 +392,68 @@ function sessaoAtual(){
   return state.sessoes.find(s => s.id === state.atual) || null;
 }
 
+/* Seis horas: cobre o treino que passa da meia-noite e a sessão de hoje cuja
+   data foi corrigida à mão, e não alcança o treino do dia seguinte. */
+const DURACAO_SESSAO = 6 * 3600 * 1000;
+
+/* Sessão antiga que o usuário abriu de propósito pelo aviso. Não é guardada. */
+let reaberta = { id:null, em:0 };
+
+/* A sessão ainda é a de agora, ou é de outro dia e ficou aberta? Continuar
+   numa sessão velha gravaria o treino de hoje por cima do antigo. */
+function sessaoEmCurso(s){
+  if(s.data === hojeISO()) return true;
+  if(reaberta.id === s.id && Date.now() - reaberta.em < DURACAO_SESSAO) return true;
+  return !s.concluida && Date.now() - s.criadaEm < DURACAO_SESSAO;
+}
+
+/* Solta a sessão que não é mais a de agora. O registro continua no histórico.
+   Devolve se soltou. */
+function soltarSessaoAntiga(){
+  const s = sessaoAtual();
+  if(!s || sessaoEmCurso(s)) return false;
+  state.atual = null;
+  return true;
+}
+
+/* A mais recente que ficou sem concluir nos últimos sete dias. Sem o aviso ela
+   sairia da tela sem nunca contar na semana nem no calendário. */
+function sessaoPendente(){
+  const hoje = hojeISO();
+  const limite = isoDe(somaDias(deISO(hoje), -7));
+  return state.sessoes
+    .filter(s => !s.concluida && s.id !== state.atual && s.data < hoje && s.data >= limite && !sessaoVazia(s))
+    .sort((a,b) => a.data === b.data ? b.criadaEm - a.criadaEm : (a.data < b.data ? 1 : -1))[0] || null;
+}
+
+/* Os exercícios que contam no placar de uma sessão. Na que está na tela, os do
+   treino e os que foram feitos e depois saíram dele. Na de outro dia, as
+   entradas dela, criadas para cada exercício que apareceu na tela: o treino
+   pode ter mudado desde então. */
+function planejadoDe(s){
+  const t = s.id === state.atual ? treinoPorId(s.treinoId) : null;
+  if(!t) return Object.keys(s.entradas);
+  const ids = t.itens.map(i => i.exId);
+  Object.keys(s.entradas).forEach(k => {
+    if(s.entradas[k].feito && ids.indexOf(k) === -1) ids.push(k);
+  });
+  return ids;
+}
+
+/* Feitos e total. O total é fixado ao concluir, em "planejado", para editar o
+   treino não mudar o placar do que já passou. Sessão concluída antes de esse
+   campo existir usa as próprias entradas. */
+function placarDe(s){
+  const ids = s.planejado || (s.concluida ? Object.keys(s.entradas) : planejadoDe(s));
+  return { feitos: ids.filter(k => s.entradas[k] && s.entradas[k].feito).length, total: ids.length };
+}
+
+function concluirSessao(s){
+  s.concluida = true;
+  s.concluidaEm = new Date().toISOString();
+  s.planejado = planejadoDe(s);
+}
+
 /* Uma sessão é considerada vazia quando não foi concluída e não tem nenhum
    registro. Sessões assim são descartadas ao trocar de treino, para o histórico
    não acumular registros criados só por toque no seletor. */
@@ -336,7 +474,7 @@ function selecionarTreino(treinoId){
   let s = state.sessoes.find(x => x.data === hoje && x.treinoId === treinoId);
   if(!s){
     s = { id:novoId(), data:hoje, treinoId:treinoId, concluida:false, concluidaEm:null,
-          peso:"", criadaEm:Date.now(), entradas:{} };
+          planejado:null, peso:"", criadaEm:Date.now(), entradas:{} };
     state.sessoes.push(s);
   }
   state.atual = s.id;
@@ -348,6 +486,7 @@ function selecionarTreino(treinoId){
   salvar();
   renderSessao();
   renderPicker();
+  renderPendente();
 }
 
 function entrada(s, exId){
@@ -410,6 +549,18 @@ function renderPicker(){
     box.appendChild(b);
   });
   if(!state.treinos.length) aviso("treino", erroCarga || "Nenhum treino cadastrado.");
+}
+
+/* Aviso da sessão de outro dia que ficou sem concluir. */
+function renderPendente(){
+  const s = sessaoPendente();
+  $("secaoPendente").classList.toggle("hidden", !s);
+  if(!s) return;
+  const t = treinoPorId(s.treinoId);
+  const p = placarDe(s);
+  $("pendenteTexto").textContent = (t ? "O treino " + t.nome : "Um treino") + " de " + dataComDia(s.data) +
+    " ficou sem concluir, com " + p.feitos + " de " + p.total +
+    " exercícios feitos. Sem concluir, ele não conta na semana nem no calendário.";
 }
 
 function renderSemana(){
@@ -857,8 +1008,7 @@ function renderSessoes(){
    interrogação, também como no calendário. */
 function linhaSessao(s){
   const t = treinoPorId(s.treinoId);
-  const feitos = Object.keys(s.entradas).filter(k => s.entradas[k].feito).length;
-  const total = t ? t.itens.length : Object.keys(s.entradas).length;
+  const placar = placarDe(s);
 
   const linha = document.createElement("div");
   linha.className = "sess";
@@ -875,7 +1025,7 @@ function linhaSessao(s){
   linha.querySelector(".sess-sub").textContent =
     [s.peso ? s.peso + " kg" : "", s.concluida ? "Concluída" : "Em andamento"]
       .filter(x => x).join(". ") + ".";
-  linha.querySelector(".sess-num").textContent = total ? feitos + "/" + total : "";
+  linha.querySelector(".sess-num").textContent = placar.total ? placar.feitos + "/" + placar.total : "";
   return linha;
 }
 
@@ -887,6 +1037,7 @@ function linhaSessao(s){
 function renderTudo(){
   renderCabecalho();
   renderPicker();
+  renderPendente();
   renderSemana();
   renderSessao();
   renderCalendario();
@@ -1388,27 +1539,39 @@ function fecharFicha(){
 
 /* Números escritos à mão: "10", "7,5", "10/10", "12 10 8", "10 por perna".
    Vírgula entre dígitos é separador decimal, que é como se escreve 7,5 em
-   português. Vírgula seguida de espaço separa dois números. */
+   português. Vírgula seguida de espaço separa dois números, e duas vírgulas
+   seguidas também: "8,10,10" são três cargas. */
 function numerosDe(txt){
   const achados = String(txt == null ? "" : txt)
+    .replace(/\d+(?:,\d+){2,}/g, m => m.replace(/,/g, " "))
     .replace(/(\d),(\d)/g, "$1.$2")
     .match(/\d+(?:\.\d+)?/g);
   return achados ? achados.map(Number).filter(n => isFinite(n)) : [];
 }
 
 /* A carga é um número só. Havendo mais de um no texto, vale o primeiro:
-   "10 kg cada lado" é dez. */
+   "10 kg cada lado" é dez. "2x10" são dois halteres de dez, e vale o dez. */
 function cargaDe(e){
-  const ns = numerosDe(e && e.carga);
+  const ns = numerosDe(comoTexto(e && e.carga).replace(/\d+\s*[x×]\s*(?=\d)/gi, ""));
   return ns.length ? ns[0] : null;
 }
 
 /* A repetição é a média dos números do texto, e não o primeiro. "10/10" é
    unilateral com dez de cada lado, e a média devolve dez; "12 10 8" são três
    séries que caíram, e a média devolve dez, que é o que descreve a sessão. O
-   primeiro número diria doze e esconderia a queda. */
+   primeiro número diria doze e esconderia a queda.
+
+   Repetição é sempre número inteiro, então vírgula e ponto aqui separam:
+   "12,10,8" é o mesmo que "12 10 8". E "3x10" é série vezes repetição, como na
+   prescrição: três vezes o dez, e não a média entre três e dez. */
 function repsDe(e){
-  const ns = numerosDe(e && e.reps);
+  const ns = [];
+  const re = /(?:(\d+)\s*[x×]\s*)?(\d+)/gi;
+  const txt = comoTexto(e && e.reps);
+  for(let m = re.exec(txt); m; m = re.exec(txt)){
+    const vezes = m[1] ? inteiro(m[1], 1, 20, 1) : 1;
+    for(let i = 0; i < vezes; i++) ns.push(Number(m[2]));
+  }
   if(!ns.length) return null;
   return ns.reduce((a, b) => a + b, 0) / ns.length;
 }
@@ -2341,10 +2504,15 @@ function tocarBipe(){
 async function pedirWakeLock(){
   if(!("wakeLock" in navigator) || wakeLock || document.hidden) return;
   try{
-    wakeLock = await navigator.wakeLock.request("screen");
-    wakeLock.addEventListener("release", () => { wakeLock = null; });
+    const trava = await navigator.wakeLock.request("screen");
+    /* O descanso pode ter sido parado, ou outro pedido atendido, enquanto este
+       esperava. Guardar a trava assim deixaria a tela acesa sem ninguém para
+       soltá-la. */
+    if(wakeLock || !cron || cron.avisou){ trava.release(); return; }
+    wakeLock = trava;
+    trava.addEventListener("release", () => { if(wakeLock === trava) wakeLock = null; });
   }catch(e){
-    wakeLock = null;
+    /* Bateria fraca ou aparelho sem suporte. O descanso corre do mesmo jeito. */
   }
 }
 
@@ -2413,6 +2581,7 @@ $("btnAvisos").addEventListener("click", async () => {
   }
   renderStatusAvisos();
   aviso("app", Notification.permission === "granted" ? "Aviso ligado." : "Aviso não autorizado.");
+  if(Notification.permission === "granted") protegerDados();
 });
 
 $("btnCronMais").addEventListener("click", () => esticarDescanso(30));
@@ -2642,16 +2811,49 @@ $("btnConcluir").addEventListener("click", () => {
     if(!confirm("Desfazer a conclusão desta sessão?")) return;
     s.concluida = false;
     s.concluidaEm = null;
+    s.planejado = null;
   }else{
-    s.concluida = true;
-    s.concluidaEm = new Date().toISOString();
+    concluirSessao(s);
   }
   salvar();
+  /* A partir daqui há registro que vale proteger. */
+  protegerDados();
   renderSemana();
   renderCalendario();
   atualizarBotaoConcluir();
   /* Concluir é o instante que faz a sessão contar para o aviso de backup. */
   renderBackup();
+});
+
+/* ---- Sessão de outro dia sem concluir ---- */
+$("btnPendenteConcluir").addEventListener("click", () => {
+  const s = sessaoPendente();
+  if(!s) return;
+  concluirSessao(s);
+  salvar();
+  renderTudo();
+  protegerDados();
+});
+$("btnPendenteAbrir").addEventListener("click", () => {
+  const s = sessaoPendente();
+  if(!s) return;
+  reaberta = { id:s.id, em:Date.now() };
+  state.atual = s.id;
+  exAberto = null;
+  aberturaAutomatica = true;
+  salvar();
+  renderTudo();
+});
+
+/* O app instalado fica dias na memória do Android sem recarregar. Ao voltar
+   para a tela é preciso conferir se o dia mudou, e não só na abertura. */
+let diaNaTela = hojeISO();
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden) return;
+  const soltou = soltarSessaoAntiga();
+  if(!soltou && diaNaTela === hojeISO()) return;
+  diaNaTela = hojeISO();
+  renderTudo();
 });
 
 /* ---- Exportação ---- */
@@ -2743,6 +2945,10 @@ function aplicarImportacao(texto){
   }
   if(!confirm("Importar substitui todos os dados atuais. Continuar?")) return;
   state = ehV1 ? migrarV1(dados) : normalizar(dados);
+  const recusadas = sessoesDescartadas;
+  /* O usuário acabou de mandar substituir tudo. */
+  gravacaoBloqueada = false;
+  soltarSessaoAntiga();
   salvar();
   /* O arquivo importado existe em algum lugar por definição, então o histórico
      deste aparelho acabou de ficar guardado fora dele. */
@@ -2750,7 +2956,8 @@ function aplicarImportacao(texto){
   renderTudo();
   $("painelImport").classList.add("hidden");
   aviso("dados", "Importado: " + state.sessoes.length + " sessões" +
-                 (ehV1 ? ", convertidas da versão 1." : "."));
+                 (ehV1 ? ", convertidas da versão 1." : ".") +
+                 (recusadas ? " " + recusadas + " com data inválida ficaram de fora." : ""));
 }
 
 $("btnImportColado").addEventListener("click", () => aplicarImportacao($("txtImport").value));
@@ -2796,6 +3003,12 @@ $("btnApagar").addEventListener("click", () => {
   if(!confirm("Apagar todo o histórico deste aparelho? Esta ação não pode ser desfeita.")) return;
   if(!confirm("Confirmação final. Exportou o JSON antes?")) return;
   state = normalizar(null);
+  gravacaoBloqueada = false;
+  try{
+    Object.keys(localStorage).filter(k => k.indexOf(CHAVE_ILEGIVEL) === 0)
+      .forEach(k => localStorage.removeItem(k));
+  }catch(e){}
+  $("txtImport").value = "";
   salvar();
   renderTudo();
   aviso("dados", "Todos os dados foram apagados. Os treinos voltaram ao padrão.");
@@ -2804,9 +3017,9 @@ $("btnApagar").addEventListener("click", () => {
 /* ==========================================================================
    14. INSTALAÇÃO E FUNCIONAMENTO OFFLINE
    O service worker guarda o app inteiro em cache no primeiro acesso. Depois
-   disso o app abre sem rede. Ao publicar uma versão nova, o service worker
-   baixa os arquivos em segundo plano e a versão nova entra na próxima
-   abertura. Nada disso funciona em file://, apenas em HTTPS ou localhost.
+   disso o app abre do cache, com ou sem rede. Ao publicar uma versão nova, o
+   service worker baixa todos os arquivos dela em segundo plano, e ela entra
+   inteira pelo botão Atualizar agora ou depois de fechar o app. Nada disso funciona em file://, apenas em HTTPS ou localhost.
    ========================================================================== */
 let promptInstalacao = null;
 let registroSW = null;
@@ -2917,6 +3130,28 @@ async function precarregarMidia(){
 
 $("btnBaixarMidia").addEventListener("click", precarregarMidia);
 
+/* ---- Armazenamento protegido ----
+   Sem este pedido o navegador pode apagar o histórico sozinho quando o aparelho
+   fica sem espaço. O Chrome decide sem perguntar, pelo uso, pela instalação e
+   pela permissão de aviso, e uma recusa pode ser refeita mais tarde. */
+async function protegerDados(){
+  try{
+    if(navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())){
+      await navigator.storage.persist();
+    }
+  }catch(e){}
+  await renderProtecao();
+}
+
+async function renderProtecao(){
+  let protegido = null;
+  try{ protegido = await navigator.storage.persisted(); }catch(e){}
+  $("statusProtecao").textContent =
+    protegido === null ? "Este navegador não informa se protege os dados. O backup é a garantia." :
+    protegido ? "Dados protegidos contra a limpeza automática do navegador." :
+    "O navegador ainda pode apagar os dados se faltar espaço no aparelho. Instalar o app ajuda, e o backup é a garantia.";
+}
+
 function statusApp(){
   const el = $("statusOffline");
   const instalado = window.matchMedia("(display-mode: standalone)").matches;
@@ -2934,13 +3169,22 @@ function statusApp(){
 if("serviceWorker" in navigator){
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js")
-      .then(reg => { registroSW = reg; statusApp(); })
+      .then(reg => {
+        registroSW = reg;
+        statusApp();
+        renderAtualizacao();
+        /* Versão nova encontrada pelo próprio navegador ao abrir o app. */
+        reg.addEventListener("updatefound", () => {
+          if(reg.installing) reg.installing.addEventListener("statechange", renderAtualizacao);
+        });
+      })
       .catch(() => { $("statusOffline").textContent = "Não foi possível preparar o uso offline."; });
   });
   /* Na primeira abertura o service worker assume o controle depois do render.
      Só a partir daí ele consegue guardar a mídia, então é aqui que a tentativa
      de pré-carregamento acontece de novo. */
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if(atualizando){ location.reload(); return; }
     statusApp();
     precarregarMidia();
   });
@@ -2958,6 +3202,7 @@ window.addEventListener("appinstalled", () => {
   $("btnInstalar").classList.add("hidden");
   aviso("app", "App instalado.");
   statusApp();
+  protegerDados();
 });
 
 $("btnInstalar").addEventListener("click", async () => {
@@ -2972,15 +3217,61 @@ $("btnInstalar").addEventListener("click", async () => {
   aviso("app", escolha.outcome === "accepted" ? "Instalando." : "Instalação cancelada.");
 });
 
+/* ---- Atualização ----
+   Com uma versão baixada e esperando, o botão deixa de procurar e passa a
+   aplicar. A página só recarrega se foi o usuário quem pediu. */
+let atualizando = false;
+
+function versaoEsperando(){
+  /* Sem ninguém no controle é a primeira instalação, e não uma atualização. */
+  return registroSW && navigator.serviceWorker.controller ? registroSW.waiting : null;
+}
+
+function renderAtualizacao(){
+  const pronta = !!versaoEsperando();
+  $("btnAtualizar").textContent = pronta ? "Atualizar agora" : "Procurar atualização";
+  if(pronta) aviso("app", "Versão nova baixada.");
+}
+
+/* update() termina quando a versão nova começa a baixar, e não quando acaba.
+   Olhar só para a que está esperando diria que não há nada. */
+function esperarInstalar(sw){
+  return new Promise(ok => {
+    const ver = () => {
+      if(sw.state === "installing") return;
+      sw.removeEventListener("statechange", ver);
+      ok(sw.state !== "redundant");
+    };
+    sw.addEventListener("statechange", ver);
+    ver();
+  });
+}
+
 $("btnAtualizar").addEventListener("click", async () => {
   if(!registroSW){ aviso("app", "Uso offline indisponível neste contexto."); return; }
+  const pronta = versaoEsperando();
+  if(pronta){
+    atualizando = true;
+    aviso("app", "Atualizando.");
+    pronta.postMessage("atualizar");
+    return;
+  }
   aviso("app", "Procurando atualização.");
   try{
     await registroSW.update();
-    aviso("app", registroSW.waiting ? "Atualização baixada. Feche e abra o app." : "Nenhuma atualização pendente.");
   }catch(e){
     aviso("app", "Sem conexão para verificar.");
+    return;
   }
+  if(registroSW.installing){
+    aviso("app", "Baixando a versão nova.");
+    if(!(await esperarInstalar(registroSW.installing))){
+      aviso("app", "A versão nova não baixou por inteiro. Tente de novo com internet.");
+      return;
+    }
+  }
+  if(versaoEsperando()) renderAtualizacao();
+  else aviso("app", "O app já está na versão mais recente.");
 });
 
 /* ==========================================================================
@@ -3004,13 +3295,18 @@ async function iniciar(){
      estático e não muda em execução. Os do seletor são montados a cada
      abertura, que é onde eles voltam a "todos". */
   montarFiltros($("filtroGrupoCat"), $("filtroEquipCat"));
-  /* Se a sessão em edição for de outro dia e já estiver concluída, começa limpa. */
-  const s = sessaoAtual();
-  if(s && s.concluida && s.data !== hojeISO()) state.atual = null;
+  soltarSessaoAntiga();
   renderTudo();
   statusApp();
   if(erroCarga) aviso("treino", erroCarga);
-  if(mensagemInicial) aviso("dados", mensagemInicial);
+  if(mensagemInicial){
+    aviso("dados", mensagemInicial);
+    /* Dado que não abriu precisa ser visto na primeira tela. */
+    if(!erroCarga) aviso("treino", mensagemInicial);
+  }
+  try{ $("txtImport").value = localStorage.getItem(CHAVE_ILEGIVEL) || ""; }catch(e){}
+  if(state.sessoes.some(s => !sessaoVazia(s))) protegerDados();
+  else renderProtecao();
 
   /* As animações são guardadas depois da tela montada, não antes: são alguns
      MB e não podem atrasar o primeiro render. Roda a cada abertura porque o

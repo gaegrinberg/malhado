@@ -3,22 +3,23 @@
    Responsável por fazer o app abrir sem internet.
 
    Estratégias:
-   - Navegação (abrir o app): rede primeiro, cache como reserva. Assim uma
-     versão nova aparece assim que existir, e a academia sem sinal continua
-     funcionando.
+   - App (página, CSS, JS, JSON de dados): só do cache da versão instalada. A
+     abertura não espera a rede, e página e código são sempre da mesma versão.
+     A rede só entra se o arquivo não estiver no cache.
    - Mídia em midia/: cache primeiro. Animação e miniatura nunca mudam depois
      de publicadas, então não faz sentido consultar a rede.
-   - Restante (CSS, JS, JSON de dados): serve do cache e atualiza em segundo
-     plano.
 
-   Ao publicar mudanças, incremente VERSAO. Isso apaga o cache do app antigo.
+   Ao publicar mudanças, incremente VERSAO. Sem isso o aparelho não recebe a
+   mudança: é a troca deste arquivo que faz o navegador baixar a versão nova
+   inteira. Ela fica esperando até o app ser fechado ou até a página mandar
+   "atualizar", e só então o cache do app antigo é apagado.
    O cache de mídia sobrevive, ver o comentário em CACHE_MIDIA.
 
    O app mora numa subpasta de um domínio que tem outros sites. Cache e janela
    são do domínio inteiro, então tudo aqui se limita ao que é deste app: nome
    de cache começado por "malhado-" e endereço dentro do escopo do registro.
    ========================================================================== */
-const VERSAO = "malhado-v14";
+const VERSAO = "malhado-v15";
 const CACHE_APP = VERSAO + "-app";
 
 /* O cache de mídia não leva a versão no nome, de propósito. Os arquivos são
@@ -58,6 +59,11 @@ self.addEventListener("install", ev => {
   );
 });
 
+/* O botão Atualizar agora, da aba App. */
+self.addEventListener("message", ev => {
+  if(ev.data === "atualizar") self.skipWaiting();
+});
+
 self.addEventListener("activate", ev => {
   ev.waitUntil((async () => {
     /* Apaga o cache do app antigo, mas poupa qualquer cache de mídia, inclusive
@@ -83,27 +89,23 @@ self.addEventListener("fetch", ev => {
   const caminho = url.href.slice(escopo.length).split(/[?#]/)[0];
 
   /* Só a página do app. Um texto de licença aberto em outra janela também é
-     navegação, e guardado como index.html tomaria o lugar do app. */
+     navegação, e não pode receber o app no lugar dele. */
   if(req.mode === "navigate" && (caminho === "" || caminho === "index.html")){
-    ev.respondWith(redePrimeiro(req));
+    ev.respondWith(doApp("index.html", req));
     return;
   }
   if(caminho.indexOf("midia/") === 0){
     ev.respondWith(cachePrimeiro(req, CACHE_MIDIA));
     return;
   }
-  ev.respondWith(cacheEAtualiza(req));
+  ev.respondWith(doApp(req, req));
 });
 
-async function redePrimeiro(req){
+/* Lê só do cache desta versão, e não de caches.match(), que poderia devolver o
+   arquivo de outra versão. */
+async function doApp(chave, req){
   const cache = await caches.open(CACHE_APP);
-  try{
-    const resp = await fetch(req);
-    if(resp.ok) cache.put("index.html", resp.clone());
-    return resp;
-  }catch(e){
-    return (await cache.match("index.html")) || (await cache.match("./")) || Response.error();
-  }
+  return (await cache.match(chave)) || fetch(req);
 }
 
 async function cachePrimeiro(req, nomeCache){
@@ -135,13 +137,3 @@ self.addEventListener("notificationclick", ev => {
     if(self.clients.openWindow) return self.clients.openWindow("./");
   })());
 });
-
-async function cacheEAtualiza(req){
-  const cache = await caches.open(CACHE_APP);
-  const guardado = await cache.match(req);
-  const naRede = fetch(req).then(resp => {
-    if(resp && resp.ok) cache.put(req, resp.clone());
-    return resp;
-  }).catch(() => null);
-  return guardado || (await naRede) || Response.error();
-}

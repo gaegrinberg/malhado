@@ -25,7 +25,7 @@ dados/treinos-padrao.json          treinos A, B e C de fábrica
 midia/3d/{clips,rigs,skins,equipment}   animações
 midia/thumb/<id>.webp              miniaturas, tiradas do próprio player
 fontes/  icones/  licencas/
-scripts/                           ferramentas de autor, o app não usa
+scripts/                           ferramentas de autor e testes, o app não usa
 ```
 
 | Para mudar | Editar | Rodar |
@@ -43,17 +43,31 @@ Nunca corrigir `dados/catalogo.json` à mão.
 
 ## 3. Publicar
 
-Push na `main` publica. Antes, incrementar `VERSAO` em `sw.js`, senão o celular
-continua com a versão antiga.
+Push na `main` publica. Antes, incrementar `VERSAO` em `sw.js`: sem isso o
+celular nunca recebe a mudança.
 
-Teste local: `python -m http.server 5173` na raiz. Service worker funciona em
-`localhost`. No ar o app fica numa subpasta, então todo caminho é relativo.
+Testes das regras de dados: `node --test scripts/testes.mjs`.
+
+Teste local: `python -m http.server 5173` na raiz. O service worker funciona em
+`localhost` e serve só do cache, então mudança em `app.js` ou `styles.css` não
+aparece até marcar "Update on reload" em DevTools, Application, Service workers.
+No ar o app fica numa subpasta, então todo caminho é relativo.
 
 ## 4. Decisões de arquitetura
 
 - **O domínio é dividido com outros sites.** `sw.js` só apaga cache que começa
   por `malhado-` e só responde dentro do próprio escopo. As chaves do
   `localStorage` são visíveis aos outros sites do mesmo domínio.
+- **O app abre só do cache da versão instalada,** sem esperar a rede, e página e
+  código são sempre da mesma versão. A versão nova baixa inteira em segundo
+  plano e entra pelo botão Atualizar agora ou depois de fechar o app.
+- **Sessão de outro dia não reabre,** para o treino de hoje não ser gravado por
+  cima. `sessaoEmCurso()` decide, na abertura e ao voltar para a tela. A que
+  ficou sem concluir nos últimos sete dias aparece num aviso na aba Hoje.
+- **Dado que não abre nunca é sobrescrito.** O texto original vai para
+  `treino_v2_ilegivel`; se a cópia falhar, o app para de gravar.
+- **Armazenamento protegido:** `protegerDados()` pede ao navegador para não
+  apagar o histórico por falta de espaço. Ele pode recusar.
 - **Mídia entra em cache por demanda.** Dois segundos depois de abrir, o app
   guarda só o que os treinos salvos usam, cerca de 12 MB nos de fábrica. Quem
   grava é sempre o service worker; a página só lê.
@@ -79,7 +93,7 @@ Teste local: `python -m http.server 5173` na raiz. Service worker funciona em
   O caminho é Enviar backup e Importar JSON.
 - **Um campo de texto livre por exercício** para carga e outro para repetições.
   Registro por série foi avaliado e saiu. Quem interpreta o texto é o gráfico:
-  `numerosDe()`, `cargaDe()` e `repsDe()`.
+  `numerosDe()`, `cargaDe()` e `repsDe()`. "3x10" é série vezes repetição.
 
 ## 5. Dados
 
@@ -93,7 +107,7 @@ Teste local: `python -m http.server 5173` na raiz. Service worker funciona em
     "itens": [{ "exId": "0431", "series": 3, "reps": "10 por perna", "descanso": 90, "obs": "" }] }],
   "exerciciosCustom": {},
   "sessoes": [{ "id": "", "data": "AAAA-MM-DD", "treinoId": "t_a", "concluida": true,
-    "concluidaEm": null, "peso": "", "criadaEm": 0,
+    "concluidaEm": null, "planejado": ["0431"], "peso": "", "criadaEm": 0,
     "entradas": { "0431": { "feito": true, "carga": "10", "reps": "10/10" } } }],
   "atual": null
 }
@@ -101,6 +115,7 @@ Teste local: `python -m http.server 5173` na raiz. Service worker funciona em
 
 `treino_backup` guarda a data do último backup, fora do arquivo exportado.
 `entradas` é indexada pelo id do exercício, e não pela posição no treino.
+`planejado` é fixado ao concluir e guarda o total do placar daquela sessão.
 
 ## 6. Fontes
 

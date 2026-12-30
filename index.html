@@ -92,6 +92,19 @@
     </div>
   </section>
 
+  <!-- SESSÃO DE OUTRO DIA SEM CONCLUIR
+       O app não reabre nela, para o treino de hoje não ser gravado por cima. -->
+  <section id="secaoPendente" class="hidden">
+    <div class="backup-aviso">
+      <div class="lbl">Sessão sem concluir</div>
+      <div class="txt" id="pendenteTexto"></div>
+      <div class="btn-row">
+        <button class="btn" id="btnPendenteConcluir" type="button">Concluir</button>
+        <button class="btn" id="btnPendenteAbrir" type="button">Abrir</button>
+      </div>
+    </div>
+  </section>
+
   <!-- SESSÃO ATUAL -->
   <section id="sessao" class="hidden">
     <div class="card">
@@ -257,6 +270,8 @@
       <!-- O descanso avisa por som e vibracao com a tela ligada. Em segundo
            plano o aviso e uma notificacao, que precisa de permissao. -->
       <div class="meta" id="statusAvisos" style="margin-top:4px"></div>
+      <!-- Se o navegador aceitou não apagar o histórico por falta de espaço. -->
+      <div class="meta" id="statusProtecao" style="margin-top:4px"></div>
       <!-- Empilhados e nao em duas colunas: sao rotulos longos que quebravam em
            duas linhas em meia largura de tela, e um deles fica escondido na
            maior parte do tempo, o que deixava um buraco na linha. -->
